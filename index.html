@@ -116,7 +116,11 @@
       gap: 5px;
       margin-top: 2px;
       font-size: 0.74rem;
-      color: rgba(255, 255, 255, 0.86);
+      color: rgba(255, 255, 255, 0.88);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
     }
 
     .dot {
@@ -264,7 +268,7 @@
       margin-bottom: 15px;
     }
     .field-row-date {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     }
     .field-row .field { margin-bottom: 0; min-width: 0; }
 
@@ -274,14 +278,16 @@
       color: var(--text-2);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+      justify-content: flex-start;
+      gap: 5px;
     }
 
     .label-sub {
+      margin-left: auto;
       font-weight: 500;
       font-size: 0.75rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .req { color: var(--red); }
@@ -333,6 +339,9 @@
       background-repeat: no-repeat;
       background-position: right 12px center;
       padding-right: 36px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     textarea {
@@ -838,7 +847,7 @@
           <h1>Khảo sát Đại lý PNS</h1>
           <div class="sync-pill" id="syncStatusPill">
             <span class="dot warn" id="syncDot"></span>
-            <span id="syncLabel">Chưa gắn link Sheet</span>
+            <span id="syncLabel">Chưa gắn Sheet</span>
           </div>
         </div>
       </div>
@@ -876,7 +885,7 @@
           </div>
           <div class="field">
             <label for="fCode">Mã ĐL</label>
-            <input type="text" id="fCode" name="code" placeholder="Trống = mới" autocorrect="off" autocapitalize="characters" spellcheck="false">
+            <input type="text" id="fCode" name="code" placeholder="Mới để trống" autocorrect="off" autocapitalize="characters" spellcheck="false">
           </div>
         </div>
 
@@ -972,7 +981,7 @@
           <span class="field-label">Top brands đang bán <span class="label-sub">Chọn nhiều</span></span>
           <div class="chip-grid" id="brandChips" role="group" aria-label="Top brands"></div>
           <div class="add-brand-row">
-            <input type="text" id="newBrandInput" placeholder="Thêm hãng mới (lưu vĩnh viễn)..." enterkeyhint="done">
+            <input type="text" id="newBrandInput" placeholder="Thêm hãng mới..." enterkeyhint="done">
             <button type="button" class="btn btn-soft" id="btnAddBrand">+ Thêm</button>
           </div>
         </div>
@@ -1078,7 +1087,7 @@
         <p class="hint" style="margin:0 0 12px">Tự đặt tên <code>TenDL_YYYYMMDD_HHMM_1.jpg</code> để dễ ghép báo cáo PPTX. Ảnh lưu trên iPhone, không gửi lên Sheet.</p>
         <input type="file" id="photoInput" accept="image/*" multiple class="visually-hidden">
         <div class="toolbar-row" style="margin-bottom:0">
-          <button type="button" class="btn btn-soft" id="btnAddPhotos">📷 Chụp / Chọn ảnh</button>
+          <button type="button" class="btn btn-soft" id="btnAddPhotos">📷 Chụp / Chọn</button>
           <button type="button" class="btn" id="btnSharePhotos">📤 Chia sẻ / ZIP</button>
         </div>
         <div class="photo-grid" id="photoGrid"></div>
@@ -1090,7 +1099,7 @@
         <div class="acc-body">
           <div class="field">
             <label for="fAction">Action item cần làm</label>
-            <input type="text" id="fAction" name="actionItem" placeholder="VD: Gửi bảng giá mới, kết nối NPP báo giá tủ...">
+            <input type="text" id="fAction" name="actionItem" placeholder="VD: Gửi bảng giá, báo giá tủ...">
           </div>
           <div class="field">
             <label for="fPriority">Mức ưu tiên</label>
@@ -1815,7 +1824,7 @@
       const pending = getRecords().filter(r => !r.synced).length;
       const dot = $('syncDot'), lbl = $('syncLabel');
       dot.className = 'dot';
-      if (!cfg.url) { dot.classList.add('warn'); lbl.textContent = 'Chưa gắn link Sheet (vào ⚙️)'; }
+      if (!cfg.url) { dot.classList.add('warn'); lbl.textContent = 'Chưa gắn Sheet'; }
       else if (!navigator.onLine) { dot.classList.add('off'); lbl.textContent = pending ? `Offline — ${pending} phiếu chờ gửi` : 'Đang ngoại tuyến'; }
       else if (pending > 0) { dot.classList.add('warn'); lbl.textContent = `${pending} phiếu chờ gửi Sheet`; }
       else { lbl.textContent = 'Đã nối Google Sheet'; }
@@ -2033,6 +2042,7 @@
       $('dealerSearch').addEventListener('input', e => renderDealerPicker(e.target.value));
 
       $('btnOpenSaved').addEventListener('click', () => { renderSavedList(); $('dlgSaved').showModal(); });
+      $('syncStatusPill').addEventListener('click', () => $('btnOpenSettings').click());
       $('btnOpenSettings').addEventListener('click', () => {
         const cfg = getConfig();
         $('cfgUrl').value = cfg.url || '';
