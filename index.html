@@ -537,9 +537,9 @@
     .add-brand-row input { flex: 1; min-width: 0; }
     .add-brand-row button { flex-shrink: 0; padding: 0 16px; }
 
-    /* ==================== CHANNEL SPLIT SLIDER BOX ==================== */
+    /* ==================== CHANNEL SPLIT TAP GRID ==================== */
     .split-panel {
-      margin-top: 10px;
+      margin-top: 6px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -554,21 +554,21 @@
       background: #e2e8f0;
       margin-bottom: 12px;
     }
-    .split-bar .seg-le   { background: #2563eb; transition: width 0.12s; }
-    .split-bar .seg-thau { background: #f59e0b; transition: width 0.12s; }
-    .split-bar .seg-si   { background: #10b981; transition: width 0.12s; }
+    .split-bar .seg-le   { background: #2563eb; transition: width 0.14s; }
+    .split-bar .seg-thau { background: #f59e0b; transition: width 0.14s; }
+    .split-bar .seg-si   { background: #10b981; transition: width 0.14s; }
 
-    .slider-item {
-      display: grid;
-      grid-template-columns: 76px minmax(0, 1fr) 46px;
+    .split-group { margin-bottom: 12px; }
+    .split-row-head {
+      display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      justify-content: space-between;
+      margin-bottom: 7px;
     }
-    .slider-item:last-child { margin-bottom: 0; }
     .slider-lbl {
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 700;
+      color: var(--text-2);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -581,17 +581,87 @@
     }
     .slider-val {
       text-align: right;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--navy);
     }
-    input[type="range"] {
-      width: 100%;
-      height: 32px;
-      accent-color: var(--brand);
+
+    .pct-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pct-btn {
+      min-height: 40px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-2);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       cursor: pointer;
-      margin: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, opacity 0.12s;
+    }
+    .pct-btn:active { transform: scale(0.96); }
+    .pct-btn.active-le {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+    }
+    .pct-btn.active-thau {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28);
+    }
+    .pct-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .split-si-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px dashed var(--border);
+      background: #fff;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .split-si-box.has-si {
+      background: #ecfdf5;
+      border-style: solid;
+      border-color: #6ee7b7;
+    }
+    .split-si-box.has-si .slider-val { color: #047857; }
+
+    .split-clear-btn {
+      margin-left: auto;
+      padding: 4px 10px;
+      min-height: 28px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .split-clear-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
     }
 
     /* ==================== ACCORDION DETAILS ==================== */
@@ -662,11 +732,22 @@
     .sku-grid label { margin-bottom: 4px; }
 
     /* ==================== PHOTOS ==================== */
+    .photo-box {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px dashed #93c5fd;
+    }
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
       gap: 10px;
       margin-top: 12px;
+    }
+    .photo-grid:empty {
+      display: none;
+      margin-top: 0;
     }
     .photo-item {
       position: relative;
@@ -867,9 +948,19 @@
     </div>
 
     <form id="surveyForm" novalidate>
-      <!-- SECTION 1: ĐẠI LÝ & VỊ TRÍ -->
+      <!-- SECTION 1: ẢNH, ĐẠI LÝ & VỊ TRÍ -->
       <fieldset class="card">
-        <legend><span class="step-badge">1</span> Thông tin đại lý &amp; Vị trí</legend>
+        <legend><span class="step-badge">1</span> Ảnh, Đại lý &amp; Vị trí</legend>
+
+        <div class="photo-box">
+          <input type="file" id="photoInput" accept="image/*" multiple class="visually-hidden">
+          <div class="toolbar-row" style="margin-bottom:8px">
+            <button type="button" class="btn btn-primary" id="btnAddPhotos">📷 Chụp / Chọn ảnh</button>
+            <button type="button" class="btn" id="btnSharePhotos">📤 Chia sẻ / ZIP</button>
+          </div>
+          <p class="hint" style="margin:0">Vào cửa hàng chụp / chọn ảnh trước → tự bóc tọa độ từ ảnh để điền Tỉnh/Xã (địa chính cũ). Ảnh chỉ lưu trên iPhone.</p>
+          <div class="photo-grid" id="photoGrid"></div>
+        </div>
 
         <div class="toolbar-row">
           <button type="button" class="btn btn-soft" id="btnPickDealer">🔎 Chọn ĐL cũ</button>
@@ -878,15 +969,10 @@
 
         <div class="gps-note" id="gpsNote" role="status"></div>
 
-        <div class="field-row field-row-date">
-          <div class="field">
-            <label for="fDate">Ngày viếng <span class="req">*</span></label>
-            <input type="date" id="fDate" name="date" required>
-          </div>
-          <div class="field">
-            <label for="fCode">Mã ĐL</label>
-            <input type="text" id="fCode" name="code" placeholder="Mới để trống" autocorrect="off" autocapitalize="characters" spellcheck="false">
-          </div>
+        <input type="hidden" id="fCode" name="code">
+        <div class="field">
+          <label for="fDate">Ngày viếng <span class="req">*</span></label>
+          <input type="date" id="fDate" name="date" required>
         </div>
 
         <div class="field">
@@ -941,6 +1027,18 @@
         <legend><span class="step-badge">2</span> Kinh doanh &amp; Hãng đèn</legend>
 
         <div class="field">
+          <span class="field-label">Mô hình cửa hàng chính</span>
+          <div class="chip-grid" id="shopModelChips" role="group" aria-label="Mô hình cửa hàng">
+            <button type="button" class="chip" data-model="Chuyên đèn">Chuyên đèn</button>
+            <button type="button" class="chip" data-model="Điện nước tổng hợp">Điện nước tổng hợp</button>
+            <button type="button" class="chip" data-model="VLXD - Sơn">VLXD - Sơn</button>
+            <button type="button" class="chip" data-model="Nội thất">Nội thất</button>
+            <button type="button" class="chip" data-model="Điện máy / Gia dụng">Điện máy / Gia dụng</button>
+            <button type="button" class="chip" data-model="Khác">Khác</button>
+          </div>
+        </div>
+
+        <div class="field">
           <span class="field-label">Khoảng doanh số đèn / tháng <span class="label-sub">Tự suy Quy mô</span></span>
           <div class="chip-grid" id="revRangeChips" role="group" aria-label="Khoảng doanh số đèn">
             <button type="button" class="chip" data-rev="< 20 triệu" data-scale="S">&lt; 20 tr</button>
@@ -987,16 +1085,7 @@
         </div>
 
         <div class="field">
-          <span class="field-label">Cơ cấu Lẻ / Thầu / Sỉ <span class="label-sub">Bấm mẫu hoặc kéo</span></span>
-          <div class="chip-grid" id="channelPresets" role="group" aria-label="Mẫu cơ cấu bán">
-            <button type="button" class="chip" data-split="100,0,0">100% Lẻ</button>
-            <button type="button" class="chip" data-split="80,20,0">80 Lẻ / 20 Thầu</button>
-            <button type="button" class="chip" data-split="50,50,0">50 / 50</button>
-            <button type="button" class="chip" data-split="30,50,20">30/50/20</button>
-            <button type="button" class="chip" data-split="20,30,50">20/30/50 (Sỉ)</button>
-            <button type="button" class="chip" data-split="0,100,0">100% Thầu</button>
-            <button type="button" class="chip" data-split="">Chưa rõ</button>
-          </div>
+          <span class="field-label">Cơ cấu Lẻ / Thầu / Sỉ <button type="button" class="split-clear-btn" id="btnClearSplit">Chưa rõ</button></span>
 
           <div class="split-panel">
             <div class="split-bar" aria-hidden="true">
@@ -1005,19 +1094,48 @@
               <div class="seg-si" id="barSi" style="width:0%"></div>
             </div>
 
-            <div class="slider-item">
-              <label class="slider-lbl" for="slLe"><span class="swatch" style="background:#2563eb"></span>Lẻ</label>
-              <input type="range" id="slLe" min="0" max="100" step="5" value="0">
-              <span class="slider-val" id="valLe">—</span>
+            <div class="split-group">
+              <div class="split-row-head">
+                <span class="slider-lbl"><span class="swatch" style="background:#2563eb"></span>Lẻ</span>
+                <span class="slider-val" id="valLe">—</span>
+              </div>
+              <div class="pct-grid" id="lePctGrid" role="group" aria-label="Tỷ lệ Lẻ">
+                <button type="button" class="pct-btn" data-pct="100">100%</button>
+                <button type="button" class="pct-btn" data-pct="90">90%</button>
+                <button type="button" class="pct-btn" data-pct="80">80%</button>
+                <button type="button" class="pct-btn" data-pct="70">70%</button>
+                <button type="button" class="pct-btn" data-pct="60">60%</button>
+                <button type="button" class="pct-btn" data-pct="50">50%</button>
+                <button type="button" class="pct-btn" data-pct="40">40%</button>
+                <button type="button" class="pct-btn" data-pct="30">30%</button>
+                <button type="button" class="pct-btn" data-pct="20">20%</button>
+                <button type="button" class="pct-btn" data-pct="10">10%</button>
+                <button type="button" class="pct-btn" data-pct="0">0%</button>
+              </div>
             </div>
-            <div class="slider-item">
-              <label class="slider-lbl" for="slThau"><span class="swatch" style="background:#f59e0b"></span>Thầu</label>
-              <input type="range" id="slThau" min="0" max="100" step="5" value="0">
-              <span class="slider-val" id="valThau">—</span>
+
+            <div class="split-group">
+              <div class="split-row-head">
+                <span class="slider-lbl"><span class="swatch" style="background:#f59e0b"></span>Thầu</span>
+                <span class="slider-val" id="valThau">—</span>
+              </div>
+              <div class="pct-grid" id="thauPctGrid" role="group" aria-label="Tỷ lệ Thầu">
+                <button type="button" class="pct-btn" data-pct="0">0%</button>
+                <button type="button" class="pct-btn" data-pct="10">10%</button>
+                <button type="button" class="pct-btn" data-pct="20">20%</button>
+                <button type="button" class="pct-btn" data-pct="30">30%</button>
+                <button type="button" class="pct-btn" data-pct="40">40%</button>
+                <button type="button" class="pct-btn" data-pct="50">50%</button>
+                <button type="button" class="pct-btn" data-pct="60">60%</button>
+                <button type="button" class="pct-btn" data-pct="70">70%</button>
+                <button type="button" class="pct-btn" data-pct="80">80%</button>
+                <button type="button" class="pct-btn" data-pct="90">90%</button>
+                <button type="button" class="pct-btn" data-pct="100">100%</button>
+              </div>
             </div>
-            <div class="slider-item">
-              <label class="slider-lbl" for="slSi"><span class="swatch" style="background:#10b981"></span>Sỉ</label>
-              <input type="range" id="slSi" min="0" max="100" step="5" value="0">
+
+            <div class="split-si-box" id="siResultBox">
+              <span class="slider-lbl"><span class="swatch" style="background:#10b981"></span>Sỉ (phần còn lại)</span>
               <span class="slider-val" id="valSi">—</span>
             </div>
           </div>
@@ -1062,6 +1180,18 @@
         </div>
 
         <div class="field">
+          <span class="field-label">Nhu cầu hỗ trợ từ Panasonic <span class="label-sub">Chọn nhiều</span></span>
+          <div class="chip-grid" id="supportChips" role="group" aria-label="Nhu cầu hỗ trợ từ Panasonic">
+            <button type="button" class="chip" data-support="Bảng giá / CK">Bảng giá / CK</button>
+            <button type="button" class="chip" data-support="Tủ kệ trưng bày">Tủ kệ trưng bày</button>
+            <button type="button" class="chip" data-support="Hàng mẫu test">Hàng mẫu test</button>
+            <button type="button" class="chip" data-support="Kết nối NPP">Kết nối NPP</button>
+            <button type="button" class="chip" data-support="Hỗ trợ thầu / dự án">Hỗ trợ thầu / dự án</button>
+            <button type="button" class="chip" data-support="Chưa có nhu cầu">Chưa có nhu cầu</button>
+          </div>
+        </div>
+
+        <div class="field">
           <label for="fNotes">Ghi chú / Ý kiến đại lý</label>
           <textarea id="fNotes" name="notes" rows="3" placeholder="Tình hình bán hàng, phản hồi của chủ cửa hàng, SĐT phụ trên biển..."></textarea>
         </div>
@@ -1081,19 +1211,7 @@
         </div>
       </details>
 
-      <!-- SECTION 5: ẢNH CỬA HÀNG -->
-      <fieldset class="card">
-        <legend><span class="step-badge">4</span> Ảnh cửa hàng (lưu trên máy)</legend>
-        <p class="hint" style="margin:0 0 12px">Tự đặt tên <code>TenDL_YYYYMMDD_HHMM_1.jpg</code> để dễ ghép báo cáo PPTX. Ảnh lưu trên iPhone, không gửi lên Sheet.</p>
-        <input type="file" id="photoInput" accept="image/*" multiple class="visually-hidden">
-        <div class="toolbar-row" style="margin-bottom:0">
-          <button type="button" class="btn btn-soft" id="btnAddPhotos">📷 Chụp / Chọn</button>
-          <button type="button" class="btn" id="btnSharePhotos">📤 Chia sẻ / ZIP</button>
-        </div>
-        <div class="photo-grid" id="photoGrid"></div>
-      </fieldset>
-
-      <!-- SECTION 6: FOLLOW-UP & ƯU TIÊN -->
+      <!-- SECTION 5: FOLLOW-UP & ƯU TIÊN -->
       <details class="acc" id="accAction">
         <summary><span class="acc-title"><span>📌</span> Follow-up &amp; Ưu tiên (tùy chọn)</span></summary>
         <div class="acc-body">
@@ -1371,6 +1489,7 @@
     const $ = id => document.getElementById(id);
     let state = {
       editingKey: null,
+      shopModel: '',
       revRange: '',
       scale: '',
       pnsStatus: '',
@@ -1380,6 +1499,7 @@
       selectedProds: new Set(),
       selectedBrands: new Set(),
       selectedPains: new Set(),
+      selectedSupports: new Set(),
       skus: [],
       photos: []
     };
@@ -1496,41 +1616,53 @@
       saveDraft();
     }
 
-    // ==================== CHANNEL SPLIT SLIDERS ====================
+    // ==================== CHANNEL SPLIT TAP GRID ====================
     function renderSplitUI() {
       const active = state.splitActive;
-      $('slLe').value = active ? state.lePct : 0;
-      $('slThau').value = active ? state.thauPct : 0;
-      $('slSi').value = active ? state.siPct : 0;
       $('valLe').textContent = active ? state.lePct + '%' : '—';
       $('valThau').textContent = active ? state.thauPct + '%' : '—';
       $('valSi').textContent = active ? state.siPct + '%' : '—';
       $('barLe').style.width = active ? state.lePct + '%' : '0%';
       $('barThau').style.width = active ? state.thauPct + '%' : '0%';
       $('barSi').style.width = active ? state.siPct + '%' : '0%';
+      $('siResultBox').classList.toggle('has-si', active && state.siPct > 0);
+      $('btnClearSplit').classList.toggle('active', !active);
 
-      const key = active ? `${state.lePct},${state.thauPct},${state.siPct}` : '';
-      $('channelPresets').querySelectorAll('.chip').forEach(btn => {
-        const match = btn.dataset.split === key;
-        btn.classList.toggle('active', match);
-        btn.setAttribute('aria-pressed', String(match));
+      $('lePctGrid').querySelectorAll('.pct-btn').forEach(btn => {
+        const on = active && Number(btn.dataset.pct) === state.lePct;
+        btn.classList.toggle('active-le', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+
+      const maxThau = active ? (100 - state.lePct) : 100;
+      $('thauPctGrid').querySelectorAll('.pct-btn').forEach(btn => {
+        const val = Number(btn.dataset.pct);
+        btn.disabled = active && val > maxThau;
+        const on = active && val === state.thauPct;
+        btn.classList.toggle('active-thau', on);
+        btn.setAttribute('aria-pressed', String(on));
       });
     }
 
-    function handleSliderChange(changedKey, newVal) {
-      const v = Math.max(0, Math.min(100, Math.round(Number(newVal) / 5) * 5));
+    function selectLePct(v) {
       state.splitActive = true;
-      const others = ['lePct', 'thauPct', 'siPct'].filter(k => k !== changedKey);
-      state[changedKey] = v;
-      const remain = 100 - v;
-      const sumOthers = state[others[0]] + state[others[1]];
-      if (sumOthers === 0) {
-        state[others[0]] = remain;
-        state[others[1]] = 0;
+      state.lePct = v;
+      state.thauPct = 100 - v;
+      state.siPct = 0;
+      renderSplitUI();
+      saveDraft();
+    }
+
+    function selectThauPct(v) {
+      if (!state.splitActive) {
+        state.splitActive = true;
+        state.thauPct = v;
+        state.lePct = 100 - v;
+        state.siPct = 0;
       } else {
-        const first = Math.round((state[others[0]] / sumOthers) * remain / 5) * 5;
-        state[others[0]] = Math.max(0, Math.min(remain, first));
-        state[others[1]] = remain - state[others[0]];
+        const clamped = Math.min(v, 100 - state.lePct);
+        state.thauPct = clamped;
+        state.siPct = 100 - state.lePct - clamped;
       }
       renderSplitUI();
       saveDraft();
@@ -1629,7 +1761,111 @@
       return u8;
     }
 
+    // ==================== EXIF GPS EXTRACTOR (PURE JS) ====================
+    function extractExifGpsFromBuffer(buf) {
+      const dv = new DataView(buf);
+      if (dv.byteLength < 12 || dv.getUint16(0, false) !== 0xFFD8) return null;
+      let pos = 2;
+      while (pos + 4 <= dv.byteLength) {
+        const marker = dv.getUint16(pos, false);
+        if ((marker & 0xFF00) !== 0xFF00 || marker === 0xFFDA || marker === 0xFFD9) break;
+        const len = dv.getUint16(pos + 2, false);
+        if (len < 2 || pos + 2 + len > dv.byteLength) break;
+        if (marker === 0xFFE1 && len >= 14) {
+          if (dv.getUint32(pos + 4, false) === 0x45786966 && dv.getUint16(pos + 8, false) === 0x0000) {
+            const tiff = pos + 10;
+            const bo = dv.getUint16(tiff, false);
+            const le = bo === 0x4949 ? true : bo === 0x4D4D ? false : null;
+            if (le === null || dv.getUint16(tiff + 2, le) !== 0x002A) return null;
+            const ifd0 = tiff + dv.getUint32(tiff + 4, le);
+            if (ifd0 + 2 > dv.byteLength) return null;
+            const entries = dv.getUint16(ifd0, le);
+            let gpsOffset = 0;
+            for (let i = 0; i < entries; i++) {
+              const e = ifd0 + 2 + i * 12;
+              if (e + 12 > dv.byteLength) break;
+              if (dv.getUint16(e, le) === 0x8825) {
+                gpsOffset = dv.getUint32(e + 8, le);
+                break;
+              }
+            }
+            if (!gpsOffset) return null;
+            const gpsIfd = tiff + gpsOffset;
+            if (gpsIfd + 2 > dv.byteLength) return null;
+            const gpsEntries = dv.getUint16(gpsIfd, le);
+            let latRef = 'N', lngRef = 'E', lat = null, lng = null;
+            const readDms = (off) => {
+              if (off + 24 > dv.byteLength) return null;
+              let val = 0;
+              const div = [1, 60, 3600];
+              for (let k = 0; k < 3; k++) {
+                const num = dv.getUint32(off + k * 8, le);
+                const den = dv.getUint32(off + k * 8 + 4, le);
+                if (!den) return null;
+                val += (num / den) / div[k];
+              }
+              return val;
+            };
+            for (let i = 0; i < gpsEntries; i++) {
+              const e = gpsIfd + 2 + i * 12;
+              if (e + 12 > dv.byteLength) break;
+              const tag = dv.getUint16(e, le);
+              const count = dv.getUint32(e + 4, le);
+              if (tag === 1 && count >= 1) {
+                const p = count <= 4 ? e + 8 : tiff + dv.getUint32(e + 8, le);
+                if (p < dv.byteLength) latRef = String.fromCharCode(dv.getUint8(p)).toUpperCase();
+              } else if (tag === 2 && count === 3) {
+                lat = readDms(tiff + dv.getUint32(e + 8, le));
+              } else if (tag === 3 && count >= 1) {
+                const p = count <= 4 ? e + 8 : tiff + dv.getUint32(e + 8, le);
+                if (p < dv.byteLength) lngRef = String.fromCharCode(dv.getUint8(p)).toUpperCase();
+              } else if (tag === 4 && count === 3) {
+                lng = readDms(tiff + dv.getUint32(e + 8, le));
+              }
+            }
+            if (lat !== null && lng !== null) {
+              if (latRef === 'S') lat = -lat;
+              if (lngRef === 'W') lng = -lng;
+              if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+                return { lat, lng };
+              }
+            }
+            return null;
+          }
+        }
+        pos += 2 + len;
+      }
+      return null;
+    }
+
+    async function extractExifGps(file) {
+      try {
+        const buf = await file.slice(0, 262144).arrayBuffer();
+        return extractExifGpsFromBuffer(buf);
+      } catch {
+        return null;
+      }
+    }
+
+    function syncPhotoNamesWithDealerName() {
+      const rawName = $('fName').value.trim();
+      if (!rawName || !state.photos.length) return false;
+      const slug = slugifyVN(rawName);
+      let changed = false;
+      for (const p of state.photos) {
+        const m = String(p.name || '').match(/^([^_]+)_(\d{8}_\d{4}_\d+\.jpg)$/);
+        if (m && m[1] !== slug) {
+          p.name = `${slug}_${m[2]}`;
+          changed = true;
+          idbPutPhoto(p).catch(() => {});
+        }
+      }
+      if (changed) renderPhotos();
+      return changed;
+    }
+
     async function shareOrDownloadPhotos() {
+      syncPhotoNamesWithDealerName();
       if (!state.photos.length) { toast('Chưa có ảnh nào để chia sẻ'); return; }
       const files = state.photos.map(p => new File([dataUrlToBytes(p.dataUrl)], p.name, { type: 'image/jpeg' }));
       if (navigator.canShare && navigator.canShare({ files })) {
@@ -1645,40 +1881,50 @@
       toast('Đã tải file ZIP ảnh về máy!');
     }
 
-    // ==================== GPS (OLD ADMIN NAMES ONLY) ====================
+    // ==================== GPS & REVERSE GEOCODE (OLD ADMIN NAMES) ====================
+    async function applyCoordinates(latNum, lngNum, sourceLabel) {
+      const lat = Number(latNum).toFixed(6);
+      const lng = Number(lngNum).toFixed(6);
+      const note = $('gpsNote');
+      $('fMaps').value = `https://www.google.com/maps?q=${lat},${lng}`;
+      note.textContent = `${sourceLabel} (${lat}, ${lng}). Đang tra Tỉnh / Xã (địa chính cũ)...`;
+      note.classList.add('show');
+
+      try {
+        const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=vi&addressdetails=1`);
+        if (resp.ok) {
+          const json = await resp.json();
+          const mapped = mapOldAdminFromNominatim(json.address, Number(lat), Number(lng));
+          if (mapped.province) $('fProvince').value = mapped.province;
+          if (mapped.area) $('fArea').value = mapped.area;
+          if (!$('fAddress').value.trim() && mapped.address) $('fAddress').value = mapped.address;
+          note.textContent = `${sourceLabel}: ${mapped.province || '?'} — ${mapped.area || '?'}`;
+        } else {
+          note.textContent = `${sourceLabel} (${lat}, ${lng}). Không tra được tên đường.`;
+        }
+      } catch {
+        note.textContent = `${sourceLabel} (${lat}, ${lng}). Đang ngoại tuyến, fen gõ tay Tỉnh/Khu vực nhé.`;
+      }
+      saveDraft();
+    }
+
     async function fetchGPS() {
       if (!navigator.geolocation) { toast('Trình duyệt không hỗ trợ GPS'); return; }
       const btn = $('btnGetGps');
       const note = $('gpsNote');
       btn.disabled = true;
       btn.textContent = '⏳ Đang định vị...';
-      note.textContent = 'Đang lấy tọa độ GPS...';
+      note.textContent = 'Đang lấy tọa độ GPS thiết bị...';
       note.classList.add('show');
 
       navigator.geolocation.getCurrentPosition(async (pos) => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lng = pos.coords.longitude.toFixed(6);
-        $('fMaps').value = `https://www.google.com/maps?q=${lat},${lng}`;
-        note.textContent = `Đã lấy tọa độ (${lat}, ${lng}). Đang tra Tỉnh / Xã (địa chính cũ)...`;
-
-        try {
-          const resp = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=vi&addressdetails=1`);
-          if (resp.ok) {
-            const json = await resp.json();
-            const mapped = mapOldAdminFromNominatim(json.address, Number(lat), Number(lng));
-            if (mapped.province) $('fProvince').value = mapped.province;
-            if (mapped.area) $('fArea').value = mapped.area;
-            if (!$('fAddress').value.trim() && mapped.address) $('fAddress').value = mapped.address;
-            note.textContent = `📍 Địa chính cũ: ${mapped.province || '?'} — ${mapped.area || '?'} (sai số ~${Math.round(pos.coords.accuracy)}m)`;
-          } else {
-            note.textContent = `📍 Đã gắn link Maps (${lat}, ${lng}). Không tra được tên đường.`;
-          }
-        } catch {
-          note.textContent = `📍 Đã gắn link Maps (${lat}, ${lng}). Đang ngoại tuyến, fen gõ tay Tỉnh/Khu vực nhé.`;
-        }
+        await applyCoordinates(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          `📍 GPS thiết bị (~${Math.round(pos.coords.accuracy)}m)`
+        );
         btn.disabled = false;
         btn.textContent = '📍 Lấy GPS';
-        saveDraft();
       }, () => {
         btn.disabled = false;
         btn.textContent = '📍 Lấy GPS';
@@ -1689,6 +1935,7 @@
 
     // ==================== COLLECT / LOAD FORM ====================
     function collectRecord() {
+      syncPhotoNamesWithDealerName();
       const date = $('fDate').value || todayISO();
       const name = $('fName').value.trim();
       const key = state.editingKey || `${date}|${name.toLowerCase()}`;
@@ -1696,7 +1943,7 @@
         key, code: $('fCode').value.trim().toUpperCase(), date, name,
         phone: $('fPhone').value.trim(), province: $('fProvince').value.trim(),
         area: $('fArea').value.trim(), address: $('fAddress').value.trim(),
-        maps: $('fMaps').value.trim(), revRange: state.revRange, scale: state.scale,
+        maps: $('fMaps').value.trim(), shopModel: state.shopModel, revRange: state.revRange, scale: state.scale,
         mainProducts: Array.from(state.selectedProds).join(', '),
         topBrands: Array.from(state.selectedBrands).join(', '),
         lePct: state.splitActive ? state.lePct : '',
@@ -1704,6 +1951,7 @@
         siPct: state.splitActive ? state.siPct : '',
         pnsStatus: state.pnsStatus, pnsDisplay: state.pnsDisplay,
         painPoint: Array.from(state.selectedPains).join(', '),
+        supportNeeds: Array.from(state.selectedSupports).join(', '),
         notes: $('fNotes').value.trim(), promo: $('fPromo').value.trim(),
         prices: state.skus.filter(s => s.brand.trim() || s.sku.trim() || String(s.price).trim()),
         actionItem: $('fAction').value.trim(), priority: $('fPriority').value,
@@ -1716,6 +1964,10 @@
     }
 
     function applyChipSelections() {
+      $('shopModelChips').querySelectorAll('.chip').forEach(btn => {
+        const on = btn.dataset.model === state.shopModel;
+        btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on));
+      });
       $('revRangeChips').querySelectorAll('.chip').forEach(btn => {
         const on = btn.dataset.rev === state.revRange;
         btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on));
@@ -1740,6 +1992,10 @@
         const on = state.selectedPains.has(btn.dataset.pain);
         btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on));
       });
+      $('supportChips').querySelectorAll('.chip').forEach(btn => {
+        const on = state.selectedSupports.has(btn.dataset.support);
+        btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on));
+      });
       renderBrandChips();
       renderSplitUI();
       renderSkuList();
@@ -1761,6 +2017,7 @@
       $('fPriority').value = isEditRecord ? (rec.priority || '') : '';
       $('fFollowUp').value = isEditRecord ? (rec.followUp || '') : '';
 
+      state.shopModel = rec.shopModel || '';
       state.revRange = rec.revRange || '';
       state.scale = rec.scale || '';
       state.pnsStatus = rec.pnsStatus || '';
@@ -1774,6 +2031,7 @@
         else { const c = getCustomBrands(); c.push(b); saveJSON(LS_BRANDS, c); state.selectedBrands.add(b); }
       }
       state.selectedPains = new Set(String(rec.painPoint || '').split(/[,;]+/).map(s=>s.trim()).filter(Boolean));
+      state.selectedSupports = new Set(String(rec.supportNeeds || '').split(/[,;]+/).map(s=>s.trim()).filter(Boolean));
 
       const hasSplit = rec.lePct !== '' && rec.lePct != null && !isNaN(Number(rec.lePct));
       state.splitActive = hasSplit;
@@ -1799,10 +2057,10 @@
 
     function resetForm() {
       state = {
-        editingKey: null, revRange: '', scale: '', pnsStatus: '', pnsDisplay: '',
+        editingKey: null, shopModel: '', revRange: '', scale: '', pnsStatus: '', pnsDisplay: '',
         splitActive: false, lePct: 0, thauPct: 0, siPct: 0,
         selectedProds: new Set(), selectedBrands: new Set(), selectedPains: new Set(),
-        skus: [], photos: []
+        selectedSupports: new Set(), skus: [], photos: []
       };
       $('surveyForm').reset();
       $('fDate').value = todayISO();
@@ -1941,7 +2199,7 @@
       const cols = [
         'key','code','date','name','phone','province','area','address','maps',
         'revRange','scale','mainProducts','topBrands','lePct','thauPct','siPct',
-        'pnsStatus','pnsDisplay','painPoint','notes','promo','actionItem','priority','followUp','photoNames'
+        'pnsStatus','pnsDisplay','painPoint','shopModel','supportNeeds','notes','promo','actionItem','priority','followUp','photoNames'
       ];
       const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const lines = [cols.join(','), ...recs.map(r => cols.map(c => esc(r[c])).join(','))];
@@ -1955,6 +2213,18 @@
 
     // ==================== WIRE EVENTS ====================
     function wireEvents() {
+      $('shopModelChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip'); if (!btn) return;
+        const val = btn.dataset.model;
+        state.shopModel = (state.shopModel === val) ? '' : val;
+        $('shopModelChips').querySelectorAll('.chip').forEach(b => {
+          const on = b.dataset.model === state.shopModel;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        saveDraft();
+      });
+
       $('revRangeChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip'); if (!btn) return;
         const val = btn.dataset.rev;
@@ -1982,16 +2252,18 @@
         if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addCustomBrand($('newBrandInput').value); }
       });
 
-      $('channelPresets').addEventListener('click', (e) => {
-        const btn = e.target.closest('.chip'); if (!btn) return;
-        const sp = btn.dataset.split;
-        if (!sp) { state.splitActive = false; state.lePct = state.thauPct = state.siPct = 0; }
-        else { const [l, t, s] = sp.split(',').map(Number); state.splitActive = true; state.lePct = l; state.thauPct = t; state.siPct = s; }
+      $('lePctGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pct-btn'); if (!btn) return;
+        selectLePct(Number(btn.dataset.pct));
+      });
+      $('thauPctGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.pct-btn'); if (!btn || btn.disabled) return;
+        selectThauPct(Number(btn.dataset.pct));
+      });
+      $('btnClearSplit').addEventListener('click', () => {
+        state.splitActive = false; state.lePct = state.thauPct = state.siPct = 0;
         renderSplitUI(); saveDraft();
       });
-      $('slLe').addEventListener('input', e => handleSliderChange('lePct', e.target.value));
-      $('slThau').addEventListener('input', e => handleSliderChange('thauPct', e.target.value));
-      $('slSi').addEventListener('input', e => handleSliderChange('siPct', e.target.value));
 
       $('pnsStatusChips').addEventListener('click', (e) => {
         const btn = e.target.closest('.chip'); if (!btn) return;
@@ -2013,6 +2285,14 @@
         saveDraft();
       });
 
+      $('supportChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip'); if (!btn) return;
+        const v = btn.dataset.support;
+        if (state.selectedSupports.has(v)) { state.selectedSupports.delete(v); btn.classList.remove('active'); btn.setAttribute('aria-pressed', 'false'); }
+        else { state.selectedSupports.add(v); btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
+        saveDraft();
+      });
+
       $('btnAddSku').addEventListener('click', () => { state.skus.push({ brand: '', sku: '', price: '' }); renderSkuList(); saveDraft(); });
       $('skuList').addEventListener('input', (e) => {
         const idx = Number(e.target.dataset.idx), f = e.target.dataset.skuField;
@@ -2023,17 +2303,37 @@
         state.skus.splice(Number(btn.dataset.delSku), 1); renderSkuList(); saveDraft();
       });
 
+      $('fName').addEventListener('blur', () => {
+        if (syncPhotoNamesWithDealerName()) saveDraft();
+      });
+
       $('btnAddPhotos').addEventListener('click', () => $('photoInput').click());
       $('photoInput').addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        let foundGps = null;
         for (const f of files) {
+          if (!foundGps) foundGps = await extractExifGps(f);
           const dataUrl = await compressImageFile(f);
           const item = { id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: makePhotoFilename(state.photos.length + 1), dataUrl };
           state.photos.push(item);
           await idbPutPhoto(item).catch(() => {});
         }
-        e.target.value = ''; renderPhotos(); saveDraft();
-        if (files.length) toast(`Đã lưu ${files.length} ảnh trên máy`);
+        e.target.value = '';
+        renderPhotos();
+        saveDraft();
+        if (foundGps) {
+          toast(`📷 Đã lưu ${files.length} ảnh & lấy tọa độ từ ảnh!`);
+          await applyCoordinates(foundGps.lat, foundGps.lng, '📷 Tọa độ từ ảnh');
+        } else {
+          toast(`Đã lưu ${files.length} ảnh trên máy`);
+          if (!$('fMaps').value.trim()) {
+            const note = $('gpsNote');
+            note.textContent = '📷 Đã lưu ảnh (ảnh không có EXIF — đang tự lấy GPS thiết bị...)';
+            note.classList.add('show');
+            fetchGPS();
+          }
+        }
       });
       $('btnSharePhotos').addEventListener('click', shareOrDownloadPhotos);
 
