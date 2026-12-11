@@ -2333,39 +2333,51 @@
       try {
         let parsed = null;
         if (cfg.geminiKey) {
-          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(cfg.geminiKey);
-          const resp = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                role: 'user',
-                parts: [
-                  { text: prompt },
-                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
-                ]
-              }],
-              generationConfig: {
-                temperature: 0.1,
-                responseMimeType: 'application/json',
-                responseSchema: {
-                  type: 'OBJECT',
-                  properties: {
-                    dealerName: { type: 'STRING' },
-                    phones: { type: 'ARRAY', items: { type: 'STRING' } },
-                    address: { type: 'STRING' }
-                  },
-                  required: ['dealerName', 'phones', 'address']
-                }
+          const models = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.6-flash', 'gemini-flash-latest'];
+          const reqPayload = JSON.stringify({
+            contents: [{
+              role: 'user',
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  dealerName: { type: 'STRING' },
+                  phones: { type: 'ARRAY', items: { type: 'STRING' } },
+                  address: { type: 'STRING' }
+                },
+                required: ['dealerName', 'phones', 'address']
               }
-            })
+            }
           });
-          const data = await resp.json();
-          if (!resp.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + resp.status));
-          const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-          const rawText = Array.isArray(parts) ? ((parts.find(p => p.text) || {}).text || '') : '';
-          if (!rawText) throw new Error('Gemini không trả về kết quả');
-          parsed = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
+          let lastErr = null;
+          for (const model of models) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=` + encodeURIComponent(cfg.geminiKey);
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: reqPayload
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+              const msg = (data.error && data.error.message) || ('HTTP ' + resp.status);
+              lastErr = new Error(msg);
+              if (resp.status === 404 || /no longer available|not found|not supported/i.test(msg)) continue;
+              throw lastErr;
+            }
+            const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+            const textPart = Array.isArray(parts) ? (parts.find(p => p.text && !p.thought) || parts.find(p => p.text)) : null;
+            const rawText = (textPart && textPart.text) || '';
+            if (!rawText) throw new Error('Gemini không trả về kết quả');
+            parsed = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
+            break;
+          }
+          if (!parsed && lastErr) throw lastErr;
         } else {
           const resp = await fetch(cfg.url, {
             method: 'POST',
