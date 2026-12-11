@@ -786,6 +786,70 @@
       display: grid;
       place-items: center;
     }
+    .photo-ocr-btn {
+      width: 100%;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1e3a8a;
+      color: #fff;
+      font: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .photo-ocr-btn:active { background: #1d4ed8; }
+
+    .ocr-note {
+      font-size: 0.82rem;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #1e1b4b;
+      display: none;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .ocr-note.show { display: block; }
+
+    .revisit-banner {
+      display: none;
+      background: var(--green-bg);
+      border: 1px solid #4ade80;
+      color: var(--green);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      line-height: 1.35;
+    }
+    .revisit-banner.show { display: flex; }
+
+    .pwd-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pwd-wrap input { padding-right: 48px; }
+    .pwd-toggle {
+      position: absolute;
+      right: 6px;
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+    }
 
     /* ==================== FROSTED BOTTOM ACTION BAR ==================== */
     .bottom-bar {
@@ -958,7 +1022,7 @@
             <button type="button" class="btn btn-primary" id="btnAddPhotos">📷 Chụp / Chọn ảnh</button>
             <button type="button" class="btn" id="btnSharePhotos">📤 Chia sẻ / ZIP</button>
           </div>
-          <p class="hint" style="margin:0">Vào cửa hàng chụp / chọn ảnh trước → tự bóc tọa độ từ ảnh để điền Tỉnh/Xã (địa chính cũ). Ảnh chỉ lưu trên iPhone.</p>
+          <p class="hint" style="margin:0">Vào cửa hàng chụp / chọn ảnh bảng hiệu trước → tự bóc tọa độ EXIF + AI đọc tên &amp; SĐT bảng hiệu, tự nhận diện đại lý cũ.</p>
           <div class="photo-grid" id="photoGrid"></div>
         </div>
 
@@ -968,8 +1032,12 @@
         </div>
 
         <div class="gps-note" id="gpsNote" role="status"></div>
+        <div class="ocr-note" id="ocrNote" role="status"></div>
+        <div class="revisit-banner" id="revisitBanner" role="status">
+          <span id="revisitText"></span>
+          <button type="button" class="btn btn-sm" id="btnDismissMatch">Không phải</button>
+        </div>
 
-        <input type="hidden" id="fCode" name="code">
         <div class="field">
           <label for="fDate">Ngày viếng <span class="req">*</span></label>
           <input type="date" id="fDate" name="date" required>
@@ -1255,7 +1323,7 @@
       <search>
         <div class="field">
           <label for="dealerSearch" class="visually-hidden">Tìm đại lý</label>
-          <input type="search" id="dealerSearch" placeholder="Gõ tên, SĐT, tỉnh hoặc mã DL..." autocomplete="off">
+          <input type="search" id="dealerSearch" placeholder="Gõ tên, SĐT, tỉnh hoặc khu vực..." autocomplete="off">
         </div>
       </search>
       <div class="hint" id="dealerCountHint" style="margin-bottom:10px"></div>
@@ -1293,6 +1361,14 @@
       <div class="field">
         <label for="cfgToken">Mã bảo mật (API Token)</label>
         <input type="text" id="cfgToken" value="pns-mttn-2026-rin-9f3a8c" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="cfgGeminiKey">Gemini API Key <span class="label-sub">Miễn phí • Đọc bảng hiệu</span></label>
+        <div class="pwd-wrap">
+          <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+          <button type="button" class="pwd-toggle" id="btnToggleKey" aria-pressed="false" aria-label="Hiện khóa API">👁️</button>
+        </div>
+        <span class="hint">Tạo miễn phí tại <strong>aistudio.google.com/apikey</strong> (lưu riêng trên máy fen, không up lên GitHub). Hoặc dán trong <code>Code.gs</code>.</span>
       </div>
       <div class="toolbar-row">
         <button type="button" class="btn btn-primary" id="btnSaveSettings">💾 Lưu</button>
@@ -1489,6 +1565,8 @@
     const $ = id => document.getElementById(id);
     let state = {
       editingKey: null,
+      matchedDealerName: '',
+      lastOcrRaw: null,
       shopModel: '',
       revRange: '',
       scale: '',
@@ -1512,7 +1590,7 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
-    function getConfig() { return Object.assign({ url: '', token: DEFAULT_TOKEN }, loadJSON(LS_CONFIG, {})); }
+    function getConfig() { return Object.assign({ url: '', token: DEFAULT_TOKEN, geminiKey: '' }, loadJSON(LS_CONFIG, {})); }
     function getRecords() { return loadJSON(LS_RECORDS, []); }
     function setRecords(arr) { saveJSON(LS_RECORDS, arr); updateSavedBadge(); }
     function getCustomBrands() { return loadJSON(LS_BRANDS, []); }
@@ -1741,6 +1819,10 @@
         img.src = p.dataUrl; img.alt = p.name; img.width = 160; img.height = 104;
         const nm = document.createElement('div');
         nm.className = 'photo-name'; nm.textContent = p.name;
+        const ocrBtn = document.createElement('button');
+        ocrBtn.type = 'button'; ocrBtn.className = 'photo-ocr-btn';
+        ocrBtn.textContent = '🔍 Đọc biển';
+        ocrBtn.addEventListener('click', () => readSignboardFromPhoto(p.dataUrl));
         const del = document.createElement('button');
         del.type = 'button'; del.className = 'photo-del'; del.setAttribute('aria-label', 'Xóa ảnh'); del.textContent = '✕';
         del.addEventListener('click', async () => {
@@ -1748,7 +1830,7 @@
           await idbDeletePhoto(p.id).catch(() => {});
           renderPhotos(); saveDraft();
         });
-        div.append(img, nm, del);
+        div.append(img, nm, ocrBtn, del);
         grid.appendChild(div);
       });
     }
@@ -1933,6 +2015,271 @@
       }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
     }
 
+    // ==================== SMART DEALER MATCHING & AI SIGNBOARD OCR ====================
+    function extractPhoneDigits(str) {
+      if (!str) return [];
+      const seen = new Set();
+      const out = [];
+      for (const part of String(str).split(/[;,/\n|]+/)) {
+        let d = part.replace(/\D/g, '');
+        if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2);
+        if (d.length >= 9 && !seen.has(d)) {
+          seen.add(d);
+          out.push(d);
+        }
+      }
+      return out;
+    }
+
+    function mergePhones(existingStr, newStr) {
+      const seen = new Set();
+      const out = [];
+      for (const src of [existingStr, newStr]) {
+        if (!src) continue;
+        for (const raw of String(src).split(/[;,/\n|]+/)) {
+          const clean = raw.trim();
+          if (!clean) continue;
+          let d = clean.replace(/\D/g, '');
+          if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2);
+          const key = d.length >= 7 ? d : clean.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(clean);
+          }
+        }
+      }
+      return out.join('; ');
+    }
+
+    function normalizeDealerName(str) {
+      if (!str) return '';
+      let s = String(str)
+        .toLowerCase()
+        .replace(/\(.*?\)/g, ' ')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const prefixes = [
+        'cong ty tnhh', 'cong ty cp', 'cong ty', 'cty',
+        'nha phan phoi', 'showroom', 'cua hang', 'dai ly',
+        'thiet bi dien nuoc', 'thiet bi dien', 'dien nuoc dan dung',
+        'dien nuoc', 'vat lieu xay dung', 'vlxd', 'dan dung', 'npp', 'ch'
+      ];
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const p of prefixes) {
+          if (s.startsWith(p + ' ')) {
+            s = s.slice(p.length + 1).trim();
+            changed = true;
+          }
+        }
+      }
+      return s.replace(/\s+/g, '');
+    }
+
+    function findExistingDealer(name, phoneStr, province) {
+      const list = getDealerList();
+      if (!list.length) return null;
+
+      // 1. Khớp theo SĐT (chính xác nhất)
+      const targetDigits = extractPhoneDigits(phoneStr);
+      if (targetDigits.length) {
+        for (const d of list) {
+          const dDigits = extractPhoneDigits(d.phone);
+          if (dDigits.some(x => targetDigits.includes(x))) {
+            return { dealer: d, matchedBy: 'SĐT' };
+          }
+        }
+      }
+
+      // 2. Khớp theo Tên chuẩn hóa
+      const rawLower = String(name || '').trim().toLowerCase();
+      const norm = normalizeDealerName(name);
+      if (!rawLower && norm.length < 3) return null;
+
+      const candidates = list.filter(d => {
+        const dLower = String(d.name || '').trim().toLowerCase();
+        if (rawLower && dLower === rawLower) return true;
+        const dNorm = normalizeDealerName(d.name);
+        return norm.length >= 3 && dNorm === norm;
+      });
+      if (!candidates.length) return null;
+
+      if (candidates.length > 1 && province) {
+        const pLower = province.trim().toLowerCase();
+        const sameProv = candidates.find(d => (d.province || '').trim().toLowerCase() === pLower);
+        if (sameProv) return { dealer: sameProv, matchedBy: 'Tên' };
+      }
+      return { dealer: candidates[0], matchedBy: 'Tên' };
+    }
+
+    function applyMatchedExistingDealer(dealer, incoming, matchedBy) {
+      state.matchedDealerName = dealer.name;
+      state.lastOcrRaw = incoming || null;
+
+      $('fName').value = dealer.name || $('fName').value;
+      $('fPhone').value = mergePhones(dealer.phone, (incoming && incoming.phone) || $('fPhone').value);
+      if (!$('fProvince').value.trim() && dealer.province) $('fProvince').value = dealer.province;
+      if (!$('fArea').value.trim() && dealer.area) $('fArea').value = dealer.area;
+      if (!$('fAddress').value.trim()) {
+        $('fAddress').value = (incoming && incoming.address) || dealer.address || '';
+      }
+      if (!$('fMaps').value.trim() && dealer.maps) $('fMaps').value = dealer.maps;
+
+      state.shopModel = dealer.shopModel || state.shopModel;
+      state.revRange = dealer.revRange || state.revRange;
+      state.scale = dealer.scale || state.scale;
+      state.pnsStatus = dealer.pnsStatus || state.pnsStatus;
+      state.pnsDisplay = dealer.pnsDisplay || state.pnsDisplay;
+      if (dealer.mainProducts) {
+        state.selectedProds = new Set(String(dealer.mainProducts).split(/[,;]+/).map(s => s.trim()).filter(Boolean));
+      }
+      if (dealer.topBrands) {
+        const allB = getAllBrands();
+        state.selectedBrands = new Set();
+        for (const b of String(dealer.topBrands).split(/[,;]+/).map(s => s.trim()).filter(Boolean)) {
+          const match = allB.find(x => x.toLowerCase() === b.toLowerCase());
+          if (match) state.selectedBrands.add(match);
+          else { const c = getCustomBrands(); c.push(b); saveJSON(LS_BRANDS, c); state.selectedBrands.add(b); }
+        }
+      }
+      if (dealer.painPoint) {
+        state.selectedPains = new Set(String(dealer.painPoint).split(/[,;]+/).map(s => s.trim()).filter(Boolean));
+      }
+      if (dealer.supportNeeds) {
+        state.selectedSupports = new Set(String(dealer.supportNeeds).split(/[,;]+/).map(s => s.trim()).filter(Boolean));
+      }
+      const hasSplit = dealer.lePct !== '' && dealer.lePct != null && !isNaN(Number(dealer.lePct));
+      if (hasSplit) {
+        state.splitActive = true;
+        state.lePct = Number(dealer.lePct);
+        state.thauPct = Number(dealer.thauPct || 0);
+        state.siPct = Number(dealer.siPct || 0);
+      }
+
+      $('revisitText').textContent = `🔄 Đại lý cũ quay lại (khớp ${matchedBy}): ${dealer.name} — Lưu sẽ tự cập nhật ĐL cũ!`;
+      $('revisitBanner').classList.add('show');
+      applyChipSelections();
+      syncPhotoNamesWithDealerName();
+      saveDraft();
+    }
+
+    async function readSignboardFromPhoto(dataUrl) {
+      const cfg = getConfig();
+      const note = $('ocrNote');
+      if (!cfg.geminiKey && !cfg.url) {
+        note.textContent = '💡 Để AI tự đọc tên & SĐT từ bảng hiệu, bấm ⚙️ dán Gemini API Key (miễn phí).';
+        note.classList.add('show');
+        return;
+      }
+      if (!navigator.onLine) {
+        note.textContent = '📵 Đang mất mạng — chưa đọc được bảng hiệu tự động (bấm 🔍 Đọc biển khi có mạng).';
+        note.classList.add('show');
+        return;
+      }
+
+      note.textContent = '🤖 AI đang đọc tên đại lý & SĐT trên bảng hiệu...';
+      note.classList.add('show');
+      const b64 = String(dataUrl || '').split(',')[1] || '';
+      if (!b64) return;
+
+      const prompt = [
+        'Đọc bảng hiệu cửa hàng điện nước / đèn chiếu sáng Việt Nam trong ảnh.',
+        'Trích xuất JSON gồm 3 trường:',
+        '- dealerName: tên riêng của cửa hàng / đại lý (KHÔNG lấy tên hãng tài trợ như Panasonic, Rạng Đông, MPE, Nanoco, Cadivi, Sino, Nhựa Bình Minh, Tiền Phong trừ khi đó là tên cửa hàng). Viết hoa chữ cái đầu đẹp, bỏ chữ "CỬA HÀNG" hoặc "ĐẠI LÝ" nếu không cần thiết.',
+        '- phones: mảng các số điện thoại đọc được trên bảng hiệu (giữ nguyên định dạng, VD: "0905 123 456").',
+        '- address: địa chỉ trên bảng hiệu nếu có (trống nếu không thấy).'
+      ].join('\n');
+
+      try {
+        let parsed = null;
+        if (cfg.geminiKey) {
+          const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': cfg.geminiKey,
+              'Api-Revision': '2026-05-20'
+            },
+            body: JSON.stringify({
+              model: 'gemini-2.5-flash',
+              input: [
+                { type: 'text', text: prompt },
+                { type: 'image', data: b64, mime_type: 'image/jpeg' }
+              ],
+              response_format: {
+                type: 'text',
+                mime_type: 'application/json',
+                schema: {
+                  type: 'object',
+                  properties: {
+                    dealerName: { type: 'string' },
+                    phones: { type: 'array', items: { type: 'string' } },
+                    address: { type: 'string' }
+                  },
+                  required: ['dealerName', 'phones', 'address']
+                }
+              }
+            })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + resp.status));
+          let rawText = '';
+          if (Array.isArray(data.steps)) {
+            for (const st of data.steps) {
+              if (st.type === 'model_output' && Array.isArray(st.content)) {
+                const t = st.content.find(c => c.type === 'text' && c.text);
+                if (t) rawText = t.text;
+              }
+            }
+          } else if (Array.isArray(data.outputs) && data.outputs.length) {
+            rawText = data.outputs[data.outputs.length - 1].text || '';
+          }
+          parsed = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
+        } else {
+          const resp = await fetch(cfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ token: cfg.token, action: 'ocr_signboard', imageBase64: b64, mimeType: 'image/jpeg' })
+          });
+          const data = await resp.json();
+          if (!data.ok) throw new Error(data.error || 'Chưa gắn Gemini API Key');
+          parsed = data.result;
+        }
+
+        const dealerName = String((parsed && parsed.dealerName) || '').trim();
+        const phoneStr = Array.isArray(parsed && parsed.phones) ? parsed.phones.map(s => String(s).trim()).filter(Boolean).join('; ') : '';
+        const ocrAddr = String((parsed && parsed.address) || '').trim();
+
+        if (!dealerName && !phoneStr) {
+          note.textContent = '🤖 Không thấy chữ bảng hiệu rõ trong ảnh — fen tự nhập hoặc chụp ảnh bảng hiệu rõ hơn rồi bấm 🔍 Đọc biển.';
+          return;
+        }
+
+        const match = findExistingDealer(dealerName, phoneStr, $('fProvince').value);
+        if (match) {
+          applyMatchedExistingDealer(match.dealer, { name: dealerName, phone: phoneStr, address: ocrAddr }, match.matchedBy);
+          note.textContent = `🤖 AI đọc biển: "${dealerName || '—'}" | SĐT: ${phoneStr || '—'} → Khớp ĐL cũ (${match.dealer.name})!`;
+          toast(`🔄 Đã khớp ĐL cũ: ${match.dealer.name}`);
+        } else {
+          state.matchedDealerName = '';
+          $('revisitBanner').classList.remove('show');
+          if (dealerName && !$('fName').value.trim()) $('fName').value = dealerName;
+          if (phoneStr) $('fPhone').value = mergePhones($('fPhone').value, phoneStr);
+          if (ocrAddr && !$('fAddress').value.trim()) $('fAddress').value = ocrAddr;
+          syncPhotoNamesWithDealerName();
+          saveDraft();
+          note.textContent = `🤖 AI đọc biển: "${dealerName || '—'}" | SĐT: ${phoneStr || '—'}`;
+          toast('🤖 Đã điền tên & SĐT từ bảng hiệu!');
+        }
+      } catch (err) {
+        note.textContent = '⚠️ Chưa đọc được bảng hiệu: ' + err.message;
+      }
+    }
+
     // ==================== COLLECT / LOAD FORM ====================
     function collectRecord() {
       syncPhotoNamesWithDealerName();
@@ -1940,7 +2287,7 @@
       const name = $('fName').value.trim();
       const key = state.editingKey || `${date}|${name.toLowerCase()}`;
       return {
-        key, code: $('fCode').value.trim().toUpperCase(), date, name,
+        key, matchedDealerName: state.matchedDealerName || '', date, name,
         phone: $('fPhone').value.trim(), province: $('fProvince').value.trim(),
         area: $('fArea').value.trim(), address: $('fAddress').value.trim(),
         maps: $('fMaps').value.trim(), shopModel: state.shopModel, revRange: state.revRange, scale: state.scale,
@@ -2004,7 +2351,6 @@
     async function loadIntoForm(rec, isEditRecord = false) {
       state.editingKey = isEditRecord ? rec.key : null;
       $('fDate').value = isEditRecord ? (rec.date || todayISO()) : todayISO();
-      $('fCode').value = rec.code || '';
       $('fName').value = rec.name || '';
       $('fPhone').value = rec.phone || '';
       $('fProvince').value = rec.province || '';
@@ -2043,13 +2389,23 @@
       $('accPrice').open = state.skus.length > 0;
       state.photos = (isEditRecord && Array.isArray(rec.photoIds) && rec.photoIds.length) ? await idbGetPhotos(rec.photoIds) : [];
 
+      state.matchedDealerName = rec.matchedDealerName || (!isEditRecord && rec.name ? rec.name : '');
+      state.lastOcrRaw = null;
       if (isEditRecord) {
         $('editBannerText').textContent = `Đang sửa: ${rec.name} (${rec.date}) — lưu sẽ cập nhật đè`;
         $('editBanner').classList.add('show');
+        $('revisitBanner').classList.remove('show');
       } else {
         $('editBanner').classList.remove('show');
+        if (state.matchedDealerName) {
+          $('revisitText').textContent = `🔄 Đang thăm lại đại lý cũ: ${state.matchedDealerName}`;
+          $('revisitBanner').classList.add('show');
+        } else {
+          $('revisitBanner').classList.remove('show');
+        }
       }
       $('gpsNote').classList.remove('show');
+      $('ocrNote').classList.remove('show');
       applyChipSelections();
       renderPhotos();
       saveDraft();
@@ -2057,7 +2413,8 @@
 
     function resetForm() {
       state = {
-        editingKey: null, shopModel: '', revRange: '', scale: '', pnsStatus: '', pnsDisplay: '',
+        editingKey: null, matchedDealerName: '', lastOcrRaw: null,
+        shopModel: '', revRange: '', scale: '', pnsStatus: '', pnsDisplay: '',
         splitActive: false, lePct: 0, thauPct: 0, siPct: 0,
         selectedProds: new Set(), selectedBrands: new Set(), selectedPains: new Set(),
         selectedSupports: new Set(), skus: [], photos: []
@@ -2065,7 +2422,9 @@
       $('surveyForm').reset();
       $('fDate').value = todayISO();
       $('editBanner').classList.remove('show');
+      $('revisitBanner').classList.remove('show');
       $('gpsNote').classList.remove('show');
+      $('ocrNote').classList.remove('show');
       $('accPrice').open = false;
       $('accAction').open = false;
       applyChipSelections();
@@ -2111,7 +2470,7 @@
         if (r.synced) continue;
         try {
           const res = await pushRecordToSheet(r);
-          if (res && res.ok) { r.synced = true; if (res.code) r.code = res.code; okCount++; }
+          if (res && res.ok) { r.synced = true; okCount++; }
         } catch {}
       }
       setRecords(recs);
@@ -2148,7 +2507,7 @@
       const list = getDealerList();
       const kw = q.trim().toLowerCase();
       const filtered = kw ? list.filter(d =>
-        (d.name || '').toLowerCase().includes(kw) || (d.code || '').toLowerCase().includes(kw) ||
+        (d.name || '').toLowerCase().includes(kw) ||
         (d.phone || '').toLowerCase().includes(kw) || (d.province || '').toLowerCase().includes(kw) ||
         (d.area || '').toLowerCase().includes(kw)
       ) : list;
@@ -2162,11 +2521,11 @@
         div.innerHTML = `
           <div class="list-title">
             <span>${escapeAttr(d.name)}</span>
-            <span class="status-tag tag-ok">${escapeAttr(d.code || 'Mới')}</span>
+            <span class="status-tag tag-ok">${escapeAttr(d.province || '')}</span>
           </div>
-          <div class="list-sub">${escapeAttr([d.province, d.area, d.phone, d.pnsStatus].filter(Boolean).join(' • '))}</div>`;
+          <div class="list-sub">${escapeAttr([d.area, d.phone, d.pnsStatus].filter(Boolean).join(' • '))}</div>`;
         div.addEventListener('click', () => {
-          loadIntoForm(d, false); $('dlgDealers').close(); toast(`Đã nạp ${d.name} (${d.code})`);
+          loadIntoForm(d, false); $('dlgDealers').close(); toast(`Đã nạp thông tin ${d.name}`);
         });
         box.appendChild(div);
       });
@@ -2185,7 +2544,7 @@
             <span>${escapeAttr(r.name)}</span>
             <span class="status-tag ${r.synced ? 'tag-ok' : 'tag-wait'}">${r.synced ? '✅ Đã lên Sheet' : '⏳ Chờ gửi'}</span>
           </div>
-          <div class="list-sub">${escapeAttr([r.date, r.code || 'ĐL mới', r.province, r.area, r.pnsStatus].filter(Boolean).join(' • '))}</div>`;
+          <div class="list-sub">${escapeAttr([r.date, r.province, r.area, r.pnsStatus].filter(Boolean).join(' • '))}</div>`;
         div.addEventListener('click', async () => {
           await loadIntoForm(r, true); $('dlgSaved').close(); toast('Đã mở lại phiếu để sửa');
         });
@@ -2197,7 +2556,7 @@
       const recs = getRecords();
       if (!recs.length) { toast('Chưa có phiếu để xuất'); return; }
       const cols = [
-        'key','code','date','name','phone','province','area','address','maps',
+        'key','date','name','phone','province','area','address','maps',
         'revRange','scale','mainProducts','topBrands','lePct','thauPct','siPct',
         'pnsStatus','pnsDisplay','painPoint','shopModel','supportNeeds','notes','promo','actionItem','priority','followUp','photoNames'
       ];
@@ -2304,7 +2663,29 @@
       });
 
       $('fName').addEventListener('blur', () => {
+        if (!state.matchedDealerName && !state.editingKey && $('fName').value.trim()) {
+          const match = findExistingDealer($('fName').value, $('fPhone').value, $('fProvince').value);
+          if (match) { applyMatchedExistingDealer(match.dealer, null, match.matchedBy); return; }
+        }
         if (syncPhotoNamesWithDealerName()) saveDraft();
+      });
+      $('fPhone').addEventListener('blur', () => {
+        if (!state.matchedDealerName && !state.editingKey && $('fPhone').value.trim()) {
+          const match = findExistingDealer($('fName').value, $('fPhone').value, $('fProvince').value);
+          if (match) applyMatchedExistingDealer(match.dealer, null, match.matchedBy);
+        }
+      });
+      $('btnDismissMatch').addEventListener('click', () => {
+        state.matchedDealerName = '';
+        $('revisitBanner').classList.remove('show');
+        if (state.lastOcrRaw) {
+          if (state.lastOcrRaw.name) $('fName').value = state.lastOcrRaw.name;
+          if (state.lastOcrRaw.phone) $('fPhone').value = state.lastOcrRaw.phone;
+          state.lastOcrRaw = null;
+          syncPhotoNamesWithDealerName();
+        }
+        saveDraft();
+        toast('Đã tách sang nhập đại lý mới');
       });
 
       $('btnAddPhotos').addEventListener('click', () => $('photoInput').click());
@@ -2312,9 +2693,12 @@
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
         let foundGps = null;
+        let firstDataUrl = null;
+        const needOcr = !$('fName').value.trim();
         for (const f of files) {
           if (!foundGps) foundGps = await extractExifGps(f);
           const dataUrl = await compressImageFile(f);
+          if (!firstDataUrl) firstDataUrl = dataUrl;
           const item = { id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), name: makePhotoFilename(state.photos.length + 1), dataUrl };
           state.photos.push(item);
           await idbPutPhoto(item).catch(() => {});
@@ -2322,9 +2706,11 @@
         e.target.value = '';
         renderPhotos();
         saveDraft();
+
+        const tasks = [];
         if (foundGps) {
-          toast(`📷 Đã lưu ${files.length} ảnh & lấy tọa độ từ ảnh!`);
-          await applyCoordinates(foundGps.lat, foundGps.lng, '📷 Tọa độ từ ảnh');
+          toast(`📷 Đã lưu ${files.length} ảnh & lấy tọa độ!`);
+          tasks.push(applyCoordinates(foundGps.lat, foundGps.lng, '📷 Tọa độ từ ảnh'));
         } else {
           toast(`Đã lưu ${files.length} ảnh trên máy`);
           if (!$('fMaps').value.trim()) {
@@ -2334,6 +2720,10 @@
             fetchGPS();
           }
         }
+        if (needOcr && firstDataUrl) {
+          tasks.push(readSignboardFromPhoto(firstDataUrl));
+        }
+        if (tasks.length) await Promise.allSettled(tasks);
       });
       $('btnSharePhotos').addEventListener('click', shareOrDownloadPhotos);
 
@@ -2347,15 +2737,26 @@
         const cfg = getConfig();
         $('cfgUrl').value = cfg.url || '';
         $('cfgToken').value = cfg.token || DEFAULT_TOKEN;
+        $('cfgGeminiKey').value = cfg.geminiKey || '';
+        $('cfgGeminiKey').type = 'password';
+        $('btnToggleKey').setAttribute('aria-pressed', 'false');
         $('cfgStatus').textContent = '';
         $('dlgSettings').showModal();
+      });
+      $('btnToggleKey').addEventListener('click', () => {
+        const inp = $('cfgGeminiKey');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('btnToggleKey').setAttribute('aria-pressed', String(show));
+        $('btnToggleKey').textContent = show ? '🙈' : '👁️';
       });
       document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => $(btn.dataset.close).close()));
 
       $('btnSaveSettings').addEventListener('click', () => {
         const url = $('cfgUrl').value.trim();
         const token = $('cfgToken').value.trim() || DEFAULT_TOKEN;
-        saveJSON(LS_CONFIG, { url, token }); updateSyncPill(); toast('Đã lưu cài đặt Sheet!');
+        const geminiKey = $('cfgGeminiKey').value.trim();
+        saveJSON(LS_CONFIG, { url, token, geminiKey }); updateSyncPill(); toast('Đã lưu cài đặt!');
         if (url) pullDealersFromSheet(false);
       });
       $('btnPullDealers').addEventListener('click', () => pullDealersFromSheet(false));
@@ -2387,11 +2788,10 @@
           const res = await pushRecordToSheet(rec);
           if (res && res.ok) {
             rec.synced = true;
-            if (res.code) rec.code = res.code;
             const i2 = recs.findIndex(r => r.key === rec.key);
             if (i2 >= 0) recs[i2] = rec;
             setRecords(recs);
-            toast(res.action === 'updated' ? `✅ Đã cập nhật đè ${rec.name}!` : `✅ Đã gửi ${rec.name} (${rec.code || ''}) lên Sheet!`);
+            toast(res.action === 'updated' ? `✅ Đã cập nhật đè ${rec.name}!` : `✅ Đã gửi ${rec.name} lên Sheet!`);
             resetForm();
           } else {
             toast('💾 Đã lưu trên máy — tự gửi Sheet khi gắn link & có mạng!');
