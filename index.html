@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2545">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Khảo sát ĐL">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Khảo sát Đại lý — Panasonic Lighting</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --navy: #0b2545;
+      --brand: #0054a6;
+      --brand-light: #e8f1fb;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-strong: #64748b;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding-bottom: calc(92px + var(--safe-bottom));
+    }
+
+    /* Sticky App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--navy), var(--brand));
+      color: #fff;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      box-shadow: 0 2px 12px rgba(11, 37, 69, 0.22);
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title-wrap h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      font-size: 0.75rem;
+      opacity: 0.92;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+    .dot.warn { background: #facc15; }
+    .dot.off  { background: #f87171; }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      min-height: 40px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      touch-action: manipulation;
+    }
+    .hdr-btn:active { background: rgba(255,255,255,0.28); }
+    .badge {
+      background: #ffd43b;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+    }
+
+    .edit-banner {
+      display: none;
+      background: var(--amber-bg);
+      border: 1px solid #f59e0b;
+      color: var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .edit-banner.show { display: flex; }
+
+    /* Cards / Fieldsets */
+    fieldset.card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 14px;
+      margin: 0 0 14px;
+      box-shadow: var(--shadow);
+    }
+
+    fieldset.card > legend {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      padding: 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .field-row .field { margin-bottom: 0; }
+
+    label, .field-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .req { color: var(--red); }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Inputs >= 16px to prevent iOS Safari zoom! */
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="url"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      color: var(--text);
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      min-height: 48px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid rgba(0, 84, 166, 0.35);
+      outline-offset: 1px;
+      border-color: var(--brand);
+    }
+
+    input:user-invalid,
+    select:user-invalid,
+    textarea:user-invalid {
+      border-color: var(--red);
+      background: #fff5f5;
+    }
+
+    /* Inline action buttons */
+    .btn {
+      min-height: 48px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .btn-outline {
+      background: var(--brand-light);
+      border-color: #93c5fd;
+      color: var(--brand);
+    }
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: #fca5a5;
+      color: var(--red);
+    }
+    .btn-sm {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .toolbar-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    /* Chip groups — NEVER jump scroll! */
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 44px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    .chip.active,
+    .chip[aria-pressed="true"] {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .chip.pns-special.active {
+      background: #0b2545;
+      border-color: #0b2545;
+      box-shadow: 0 0 0 2px #ffd43b;
+    }
+
+    /* Segmented choices (Scale, Display 3-level) */
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      min-height: 52px;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      touch-action: manipulation;
+    }
+    .seg-btn small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.74rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .seg-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+    .seg-btn.disp-yes.active  { background: var(--green); border-color: var(--green); color: #fff; }
+    .seg-btn.disp-low.active  { background: #d97706; border-color: #d97706; color: #fff; }
+    .seg-btn.disp-no.active   { background: var(--red); border-color: var(--red); color: #fff; }
+
+    /* Add custom brand inline */
+    .add-brand-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .add-brand-row input { flex: 1; }
+    .add-brand-row button { flex-shrink: 0; }
+
+    /* Channel Split Sliders */
+    .split-bar {
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e2e8f0;
+      margin: 10px 0 12px;
+    }
+    .split-bar .seg-le   { background: #2563eb; transition: width 0.15s; }
+    .split-bar .seg-thau { background: #f59e0b; transition: width 0.15s; }
+    .split-bar .seg-si   { background: #10b981; transition: width 0.15s; }
+
+    .slider-item {
+      display: grid;
+      grid-template-columns: 78px 1fr 48px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .slider-item:last-child { margin-bottom: 0; }
+    .slider-lbl {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .slider-val {
+      text-align: right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    /* Native Details Disclosure */
+    details.acc {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details.acc > summary {
+      list-style: none;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 0.93rem;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      user-select: none;
+    }
+    details.acc > summary::-webkit-details-marker { display: none; }
+    details.acc > summary::after {
+      content: "▾";
+      font-size: 1.15rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    details.acc[open] > summary::after { transform: rotate(180deg); }
+    details.acc[open] > summary {
+      border-bottom: 1px solid #e2e8f0;
+      background: var(--surface-soft);
+    }
+    .acc-body { padding: 14px; }
+
+    /* Multi-SKU Price Repeater */
+    .sku-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .sku-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .sku-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .sku-grid .full { grid-column: 1 / -1; }
+
+    /* Photo Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .photo-item {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .photo-item img {
+      width: 100%;
+      height: 104px;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-name {
+      font-size: 0.68rem;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.82);
+      padding: 4px 5px;
+      word-break: break-all;
+      line-height: 1.2;
+    }
+    .photo-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(185, 28, 28, 0.9);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+    }
+    .bottom-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+
+    /* Native Modal Dialogs */
+    dialog {
+      width: min(94vw, 560px);
+      max-height: 86vh;
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      overflow: hidden;
+    }
+    dialog::backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--navy);
+      color: #fff;
+    }
+    .dlg-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+    .dlg-close {
+      min-width: 40px;
+      min-height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dlg-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      max-height: calc(86vh - 68px);
+    }
+
+    .list-item {
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .list-item:active { background: var(--brand-light); }
+    .list-title {
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+    .list-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .status-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .tag-ok   { background: var(--green-bg); color: var(--green); }
+    .tag-wait { background: var(--amber-bg); color: var(--amber); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .gps-note {
+      font-size: 0.82rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--brand-light);
+      color: var(--navy);
+      display: none;
+      margin-bottom: 10px;
+    }
+    .gps-note.show { display: block; }
+
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="app-title-wrap">
+        <h1>Khảo sát Đại lý PNS</h1>
+        <div class="sync-pill" id="syncStatusPill">
+          <span class="dot warn" id="syncDot"></span>
+          <span id="syncLabel">Chưa gắn link Sheet</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="hdr-btn" id="btnOpenSaved">
+          📋 Đã lưu <span class="badge" id="savedCountBadge">0</span>
+        </button>
+        <button type="button" class="hdr-btn" id="btnOpenSettings" aria-label="Cài đặt đồng bộ">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="edit-banner" id="editBanner" role="status">
+      <span id="editBannerText">Đang sửa phiếu đã lưu</span>
+      <button type="button" class="btn btn-sm" id="btnCancelEdit">Tạo phiếu mới</button>
+    </div>
+
+    <form id="surveyForm" novalidate>
+      <!-- SECTION 1: THÔNG TIN ĐẠI LÝ & VỊ TRÍ -->
+      <fieldset class="card">
+        <legend>1. Đại lý &amp; Vị trí</legend>
+
+        <div class="toolbar-row">
+          <button type="button" class="btn btn-outline" id="btnPickDealer">🔎 Chọn ĐL cũ</button>
+          <button type="button" class="btn btn-outline" id="btnGetGps">📍 Lấy vị trí GPS</button>
+        </div>
+
+        <div class="gps-note" id="gpsNote" role="status"></div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fDate">Ngày viếng <span class="req">*</span></label>
+            <input type="date" id="fDate" name="date" required>
+          </div>
+          <div class="field">
+            <label for="fCode">Mã ĐL (trống = ĐL mới)</label>
+            <input type="text" id="fCode" name="code" placeholder="VD: DL028" autocorrect="off" autocapitalize="characters" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fName">Tên đại lý <span class="req">*</span></label>
+          <input type="text" id="fName" name="name" required placeholder="Nhập tên bảng hiệu / chủ cửa hàng" autocomplete="organization">
+        </div>
+
+        <div class="field">
+          <label for="fPhone">Số điện thoại</label>
+          <input type="tel" id="fPhone" name="phone" inputmode="tel" placeholder="VD: 0905 123 456 (nhiều số cách bằng ;)" autocomplete="tel">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fProvince">Tỉnh / Thành (địa chính cũ)</label>
+            <input type="text" id="fProvince" name="province" list="dlProvinces" placeholder="VD: Đà Nẵng, Quảng Nam...">
+            <datalist id="dlProvinces">
+              <option value="Đà Nẵng">
+              <option value="Quảng Nam">
+              <option value="Quảng Bình">
+              <option value="Bình Định">
+              <option value="Quảng Ngãi">
+              <option value="Thừa Thiên Huế">
+              <option value="Quảng Trị">
+              <option value="Phú Yên">
+              <option value="Gia Lai">
+              <option value="Kon Tum">
+              <option value="Đắk Lắk">
+              <option value="Đắk Nông">
+              <option value="Khánh Hòa">
+              <option value="Lâm Đồng">
+            </datalist>
+          </div>
+          <div class="field">
+            <label for="fArea">Quận / Huyện / Xã (địa chính cũ)</label>
+            <input type="text" id="fArea" name="area" placeholder="VD: Liên Chiểu, Đồng Hới...">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fAddress">Địa chỉ chi tiết</label>
+          <input type="text" id="fAddress" name="address" placeholder="Số nhà, đường, phường/xã..." autocomplete="street-address">
+        </div>
+
+        <div class="field">
+          <label for="fMaps">Link Google Maps</label>
+          <input type="url" id="fMaps" name="maps" placeholder="Tự điền khi bấm Lấy vị trí GPS" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+      </fieldset>
+
+      <!-- SECTION 2: QUY MÔ, HÃNG ĐÈN & CƠ CẤU BÁN -->
+      <fieldset class="card">
+        <legend>2. Kinh doanh &amp; Hãng đèn</legend>
+
+        <div class="field">
+          <span class="field-label">Khoảng doanh số đèn / tháng (tự suy Quy mô)</span>
+          <div class="chip-grid" id="revRangeChips" role="group" aria-label="Khoảng doanh số đèn">
+            <button type="button" class="chip" data-rev="< 20 triệu" data-scale="S">&lt; 20 tr</button>
+            <button type="button" class="chip" data-rev="20 - 50 triệu" data-scale="S">20 – 50 tr</button>
+            <button type="button" class="chip" data-rev="50 - 100 triệu" data-scale="M">50 – 100 tr</button>
+            <button type="button" class="chip" data-rev="100 - 150 triệu" data-scale="M">100 – 150 tr</button>
+            <button type="button" class="chip" data-rev="150 - 300 triệu" data-scale="B">150 – 300 tr</button>
+            <button type="button" class="chip" data-rev="> 300 triệu" data-scale="B">&gt; 300 tr</button>
+            <button type="button" class="chip" data-rev="Chưa rõ" data-scale="">Chưa rõ</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Quy mô đại lý</span>
+          <div class="seg-3" id="scaleGroup" role="group" aria-label="Quy mô đại lý">
+            <button type="button" class="seg-btn" data-scale="S">S — Nhỏ<small>≤ 50 tr/th</small></button>
+            <button type="button" class="seg-btn" data-scale="M">M — Vừa<small>50 – 150 tr</small></button>
+            <button type="button" class="seg-btn" data-scale="B">B — Lớn<small>&gt; 150 tr/th</small></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Sản phẩm chính (chọn nhiều)</span>
+          <div class="chip-grid" id="prodChips" role="group" aria-label="Sản phẩm chính">
+            <button type="button" class="chip" data-prod="Downlight">Downlight</button>
+            <button type="button" class="chip" data-prod="Tuýp LED">Tuýp LED</button>
+            <button type="button" class="chip" data-prod="Búp LED">Búp LED</button>
+            <button type="button" class="chip" data-prod="Ốp trần">Ốp trần</button>
+            <button type="button" class="chip" data-prod="Đèn pha">Đèn pha</button>
+            <button type="button" class="chip" data-prod="Panel">Panel</button>
+            <button type="button" class="chip" data-prod="Đèn đường">Đèn đường</button>
+            <button type="button" class="chip" data-prod="Đèn trang trí">Đèn trang trí</button>
+            <button type="button" class="chip" data-prod="Thiết bị điện">Thiết bị điện</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Top brands đang bán (chọn nhiều)</span>
+          <div class="chip-grid" id="brandChips" role="group" aria-label="Top brands"></div>
+          <div class="add-brand-row">
+            <input type="text" id="newBrandInput" placeholder="Thêm hãng mới (tự lưu vĩnh viễn)..." enterkeyhint="done">
+            <button type="button" class="btn btn-outline" id="btnAddBrand">+ Thêm</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Cơ cấu Lẻ / Thầu / Sỉ (chọn nhanh hoặc kéo trượt)</span>
+          <div class="chip-grid" id="channelPresets" role="group" aria-label="Mẫu cơ cấu bán">
+            <button type="button" class="chip" data-split="100,0,0">100% Lẻ</button>
+            <button type="button" class="chip" data-split="80,20,0">80 Lẻ / 20 Thầu</button>
+            <button type="button" class="chip" data-split="50,50,0">50 Lẻ / 50 Thầu</button>
+            <button type="button" class="chip" data-split="30,50,20">30/50/20</button>
+            <button type="button" class="chip" data-split="20,30,50">20/30/50 (Sỉ)</button>
+            <button type="button" class="chip" data-split="0,100,0">100% Thầu</button>
+            <button type="button" class="chip" data-split="">Chưa rõ</button>
+          </div>
+
+          <div class="split-bar" aria-hidden="true">
+            <div class="seg-le" id="barLe" style="width:0%"></div>
+            <div class="seg-thau" id="barThau" style="width:0%"></div>
+            <div class="seg-si" id="barSi" style="width:0%"></div>
+          </div>
+
+          <div class="slider-item">
+            <label class="slider-lbl" for="slLe" style="color:#1d4ed8">Lẻ</label>
+            <input type="range" id="slLe" min="0" max="100" step="5" value="0">
+            <span class="slider-val" id="valLe">—</span>
+          </div>
+          <div class="slider-item">
+            <label class="slider-lbl" for="slThau" style="color:#b45309">Thầu/thợ</label>
+            <input type="range" id="slThau" min="0" max="100" step="5" value="0">
+            <span class="slider-val" id="valThau">—</span>
+          </div>
+          <div class="slider-item">
+            <label class="slider-lbl" for="slSi" style="color:#047857">Sỉ</label>
+            <input type="range" id="slSi" min="0" max="100" step="5" value="0">
+            <span class="slider-val" id="valSi">—</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- SECTION 3: PANASONIC & GHI CHÚ -->
+      <fieldset class="card">
+        <legend>3. Panasonic &amp; Ghi chú</legend>
+
+        <div class="field">
+          <span class="field-label">Tình trạng bán Panasonic</span>
+          <div class="chip-grid" id="pnsStatusChips" role="group" aria-label="Tình trạng Panasonic">
+            <button type="button" class="chip" data-pns="Đang bán">Đang bán</button>
+            <button type="button" class="chip" data-pns="Bán ít / không focus">Bán ít / không focus</button>
+            <button type="button" class="chip" data-pns="Chỉ nhập khi khách yêu cầu">Chỉ nhập khi khách yêu cầu</button>
+            <button type="button" class="chip" data-pns="Chưa bán">Chưa bán</button>
+            <button type="button" class="chip" data-pns="Từng bán – đã bỏ">Từng bán – đã bỏ</button>
+            <button type="button" class="chip" data-pns="Chưa rõ">Chưa rõ</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Trưng bày Panasonic</span>
+          <div class="seg-3" id="pnsDisplayGroup" role="group" aria-label="Trưng bày Panasonic">
+            <button type="button" class="seg-btn disp-yes" data-disp="Có tủ trưng bày">🟢 Có tủ<small>Kệ / tủ PNS</small></button>
+            <button type="button" class="seg-btn disp-low" data-disp="Trưng bày ít">🟡 Trưng bày ít<small>Lẻ vài mã</small></button>
+            <button type="button" class="seg-btn disp-no"  data-disp="Không trưng bày">🔴 Không có<small>Chưa trưng bày</small></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Pain point chính (chọn nhiều)</span>
+          <div class="chip-grid" id="painChips" role="group" aria-label="Pain point">
+            <button type="button" class="chip" data-pain="Giá">Giá</button>
+            <button type="button" class="chip" data-pain="Chiết khấu / margin">Chiết khấu / margin</button>
+            <button type="button" class="chip" data-pain="Nhu cầu khách thấp">Nhu cầu khách thấp</button>
+            <button type="button" class="chip" data-pain="Chất lượng sản phẩm">Chất lượng SP</button>
+            <button type="button" class="chip" data-pain="Không có / hài lòng">Không có / hài lòng</button>
+            <button type="button" class="chip" data-pain="Khác">Khác</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fNotes">Ghi chú / Ý kiến đại lý</label>
+          <textarea id="fNotes" name="notes" rows="3" placeholder="Ghi nhanh tình hình bán hàng, phản hồi của chủ cửa hàng, SĐT phụ trên bảng hiệu..."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="fPromo">Chương trình khuyến mãi / Chiết khấu đối thủ (nếu có)</label>
+          <textarea id="fPromo" name="promo" rows="2" placeholder="VD: Rạng Đông tặng thưởng quý 3%, MPE mua 10 tặng 1, Nanoco chiết khấu thêm 5%..."></textarea>
+        </div>
+      </fieldset>
+
+      <!-- SECTION 4: GIÁ ĐỐI THỦ (MỞ RỘNG, NHIỀU SKU) -->
+      <details class="acc" id="accPrice">
+        <summary>💰 Giá đối thủ — nhập nhiều SKU (khi hỏi được)</summary>
+        <div class="acc-body">
+          <div id="skuList"></div>
+          <button type="button" class="btn btn-outline" id="btnAddSku" style="width:100%">+ Thêm dòng SKU đối thủ</button>
+        </div>
+      </details>
+
+      <!-- SECTION 5: ẢNH CHỤP CỬA HÀNG (LƯU TRÊN MÁY, ĐẶT TÊN TỰ ĐỘNG) -->
+      <fieldset class="card">
+        <legend>4. Ảnh cửa hàng (lưu trên máy)</legend>
+        <p class="hint" style="margin:0 0 10px">Tên file tự đặt theo <code>TenDL_YYYYMMDD_HHMM_1.jpg</code> để dễ ghép vào báo cáo PPTX. Ảnh không gửi lên Sheet.</p>
+        <input type="file" id="photoInput" accept="image/*" multiple class="visually-hidden">
+        <div class="toolbar-row">
+          <button type="button" class="btn btn-outline" id="btnAddPhotos">📷 Chụp / Chọn ảnh</button>
+          <button type="button" class="btn" id="btnSharePhotos">📤 Chia sẻ / Tải ZIP</button>
+        </div>
+        <div class="photo-grid" id="photoGrid"></div>
+      </fieldset>
+
+      <!-- SECTION 6: FOLLOW-UP & ƯU TIÊN (THU GỌN) -->
+      <details class="acc" id="accAction">
+        <summary>📌 Follow-up &amp; Ưu tiên (tùy chọn)</summary>
+        <div class="acc-body">
+          <div class="field">
+            <label for="fAction">Action item cần làm</label>
+            <input type="text" id="fAction" name="actionItem" placeholder="VD: Gửi bảng giá mới, kết nối NPP báo giá tủ...">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="fPriority">Ưu tiên</label>
+              <select id="fPriority" name="priority">
+                <option value="">— Chọn —</option>
+                <option value="A">A — Ưu tiên cao</option>
+                <option value="B">B — Trung bình</option>
+                <option value="C">C — Theo dõi thêm</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fFollowUp">Ngày follow-up</label>
+              <input type="date" id="fFollowUp" name="followUp">
+            </div>
+          </div>
+        </div>
+      </details>
+    </form>
+  </main>
+
+  <!-- STICKY BOTTOM ACTION BAR -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="btn" id="btnNewForm">✨ Phiếu mới</button>
+      <button type="submit" form="surveyForm" class="btn btn-primary" id="btnSave">💾 Lưu &amp; Gửi Sheet</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CHỌN ĐẠI LÝ CŨ -->
+  <dialog id="dlgDealers" closedby="any">
+    <div class="dlg-head">
+      <h2>Chọn đại lý cũ (thăm lại)</h2>
+      <button type="button" class="dlg-close" data-close="dlgDealers" aria-label="Đóng">✕</button>
+    </div>
+    <div class="dlg-body">
+      <search>
+        <div class="field">
+          <label for="dealerSearch" class="visually-hidden">Tìm đại lý</label>
+          <input type="search" id="dealerSearch" placeholder="Gõ tên, SĐT, tỉnh hoặc mã DL..." autocomplete="off">
+        </div>
+      </search>
+      <div class="hint" id="dealerCountHint" style="margin-bottom:8px"></div>
+      <div id="dealerListBox"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: DANH SÁCH ĐÃ LƯU -->
+  <dialog id="dlgSaved" closedby="any">
+    <div class="dlg-head">
+      <h2>Phiếu khảo sát đã lưu trên máy</h2>
+      <button type="button" class="dlg-close" data-close="dlgSaved" aria-label="Đóng">✕</button>
+    </div>
+    <div class="dlg-body">
+      <div class="toolbar-row">
+        <button type="button" class="btn btn-primary btn-sm" id="btnSyncAll">☁️ Đồng bộ Sheet</button>
+        <button type="button" class="btn btn-sm" id="btnExportCsv">📥 Xuất CSV</button>
+      </div>
+      <div id="savedListBox"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: CÀI ĐẶT GOOGLE SHEET -->
+  <dialog id="dlgSettings" closedby="any">
+    <div class="dlg-head">
+      <h2>Cài đặt đồng bộ Google Sheet</h2>
+      <button type="button" class="dlg-close" data-close="dlgSettings" aria-label="Đóng">✕</button>
+    </div>
+    <div class="dlg-body">
+      <p class="hint" style="margin-top:0">Dán đường dẫn Web App (sau khi Triển khai <code>Code.gs</code>) vào đây 1 lần duy nhất. Form sẽ tự gửi lên Sheet và tải danh sách ĐL mới nhất.</p>
+      <div class="field">
+        <label for="cfgUrl">Web App URL (Google Apps Script)</label>
+        <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="cfgToken">Mã bảo mật (API Token)</label>
+        <input type="text" id="cfgToken" value="pns-mttn-2026-rin-9f3a8c" autocorrect="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="toolbar-row">
+        <button type="button" class="btn btn-primary" id="btnSaveSettings">💾 Lưu cài đặt</button>
+        <button type="button" class="btn btn-outline" id="btnPullDealers">🔄 Tải lại DS ĐL</button>
+      </div>
+      <div id="cfgStatus" class="hint" role="status" style="margin-top:8px"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="dealers_seed.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== CONSTANTS & STORAGE KEYS ====================
+    const DEFAULT_TOKEN = 'pns-mttn-2026-rin-9f3a8c';
+    const LS_RECORDS = 'pns_survey_records_v2';
+    const LS_DRAFT   = 'pns_survey_draft_v2';
+    const LS_BRANDS  = 'pns_survey_brands_v2';
+    const LS_DEALERS = 'pns_survey_dealers_v2';
+    const LS_CONFIG  = 'pns_survey_config_v2';
+
+    const DEFAULT_BRANDS = [
+      'Rạng Đông', 'Panasonic', 'MPE', 'Nanoco', 'Asia', 'Philips',
+      'Ekit', 'KingLED', 'Apollo', 'TLC', 'Duhal', 'Vinasun',
+      'G8', 'KLB', 'OPPLE', 'Maxben', 'Hali'
+    ];
+
+    // ==================== OLD ADMIN MAPPER (ĐỊA CHÍNH CŨ TRƯỚC SÁP NHẬP) ====================
+    // Ánh xạ ngược từ dữ liệu OSM/Nominatim sang tên Tỉnh & Quận/Huyện CŨ (Miền Trung & Tây Nguyên)
+    const OLD_PROVINCE_BY_DISTRICT = [
+      { prov: 'Quảng Bình', keys: ['đồng hới','ba đồn','bố trạch','quảng trạch','lệ thủy','lệ thuỷ','quảng ninh','tuyên hóa','tuyên hoá','minh hóa','minh hoá','nam gianh'] },
+      { prov: 'Quảng Trị',  keys: ['đông hà','quảng trị','vĩnh linh','gio linh','cam lộ','triệu phong','hải lăng','hướng hóa','hướng hoá','đa krông','dakrong','cồn cỏ'] },
+      { prov: 'Thừa Thiên Huế', keys: ['huế','hương thủy','hương thuỷ','hương trà','phong điền','quảng điền','phú vang','phú lộc','nam đông','a lưới','thuận hóa','phú xuân'] },
+      { prov: 'Đà Nẵng',    keys: ['hải châu','thanh khê','sơn trà','ngũ hành sơn','liên chiểu','cẩm lệ','hòa vang','hoà vang','an hải','hòa khánh','hoà khánh','hòa xuân','hoà xuân','hòa cường','hoà cường'] },
+      { prov: 'Quảng Nam',  keys: ['tam kỳ','hội an','điện bàn','thăng bình','duy xuyên','đại lộc','núi thành','quế sơn','phú ninh','tiên phước','hiệp đức','bắc trà my','nam trà my','phước sơn','nông sơn','đông giang','tây giang','nam giang'] },
+      { prov: 'Quảng Ngãi', keys: ['quảng ngãi','đức phổ','bình sơn','sơn tịnh','tư nghĩa','nghĩa hành','mộ đức','ba tơ','minh long','sơn hà','sơn tây','trà bồng','lý sơn'] },
+      { prov: 'Bình Định',  keys: ['quy nhơn','qui nhơn','an nhơn','hoài nhơn','tuy phước','phù cát','phù mỹ','tây sơn','hoài ân','an lão','vân canh','vĩnh thạnh'] },
+      { prov: 'Phú Yên',    keys: ['tuy hòa','tuy hoà','sông cầu','đông hòa','đông hoà','tuy an','sơn hòa','sơn hoà','phú hòa','phú hoà','tây hòa','tây hoà','đồng xuân','sông hinh'] },
+      { prov: 'Gia Lai',    keys: ['pleiku','an khê','ayun pa','chư păh','chư prông','chư sê','chư pưh','đak đoa','đak pơ','đức cơ','ia grai','ia pa','khang','kbang','kông chro','krông pa','mang yang','phú thiện'] },
+      { prov: 'Kon Tum',    keys: ['kon tum','đắk glêi','đắk hà','đắk tô','ia h\'drai','kon plông','kon rẫy','ngọc hồi','sa thầy','tu mơ rông'] },
+      { prov: 'Đắk Lắk',    keys: ['buôn ma thuột','buôn hồ','buôn đôn','cư kuin','cư m\'gar','ea h\'leo','ea kar','ea súp','krông ana','krông bông','krông búk','krông năng','krông pắc','lắk','m\'đrắk'] },
+      { prov: 'Đắk Nông',   keys: ['gia nghĩa','cư jút','đắk glong','đắk mil','đắk r\'lấp','đắk song','krông nô','tuy đức'] },
+      { prov: 'Khánh Hòa',  keys: ['nha trang','cam ranh','ninh hòa','ninh hoà','vạn ninh','diên khánh','khánh vĩnh','khánh sơn','cam lâm'] }
+    ];
+
+    function mapOldAdminFromNominatim(addr, lat, lng) {
+      const a = addr || {};
+      const allText = [
+        a.suburb, a.quarter, a.neighbourhood, a.village, a.hamlet,
+        a.town, a.city_district, a.county, a.municipality, a.city, a.state
+      ].filter(Boolean).join(' | ').toLowerCase();
+
+      // 1. Khớp quận/huyện/thị xã để ra chính xác Tỉnh ĐỊA CHÍNH CŨ
+      let province = '';
+      let matchedDistrict = '';
+      for (const item of OLD_PROVINCE_BY_DISTRICT) {
+        for (const k of item.keys) {
+          if (allText.includes(k)) {
+            province = item.prov;
+            matchedDistrict = k;
+            break;
+          }
+        }
+        if (province) break;
+      }
+
+      // 2. Fallback theo tên state/city nếu chưa khớp huyện
+      if (!province) {
+        const rawProv = (a.state || a.city || '').replace(/^(Tỉnh|Thành phố|TP\.?)\s*/i, '').trim();
+        province = rawProv;
+        // Bảo vệ ranh giới vĩ độ thô cho Quảng Bình (vĩ độ > 17.07) nếu OSM trả Quảng Trị
+        if (/quảng trị/i.test(province) && lat >= 17.07) province = 'Quảng Bình';
+        // Bảo vệ Quảng Nam nếu OSM gộp vào Đà Nẵng (vĩ độ < 15.96)
+        if (/đà nẵng/i.test(province) && lat < 15.96) province = 'Quảng Nam';
+        // Bảo vệ Bình Định nếu OSM gộp vào Gia Lai (kinh độ > 108.75)
+        if (/gia lai/i.test(province) && lng > 108.75) province = 'Bình Định';
+      }
+
+      // 3. Lấy Quận/Huyện + Phường/Xã
+      const dist = (a.city_district || a.county || a.town || (a.city && a.city !== province ? a.city : '') || '')
+        .replace(/^(Quận|Huyện|Thị xã|Thành phố|TP\.?)\s*/i, '').trim();
+      const ward = (a.suburb || a.quarter || a.village || a.neighbourhood || '')
+        .replace(/^(Phường|Xã|Thị trấn)\s*/i, '').trim();
+
+      let area = '';
+      if (dist && ward && dist.toLowerCase() !== ward.toLowerCase()) {
+        area = `${dist} (${ward})`;
+      } else {
+        area = dist || ward || (matchedDistrict ? matchedDistrict.replace(/\b\w/g, c => c.toUpperCase()) : '');
+      }
+
+      // 4. Địa chỉ gọn
+      const streetParts = [a.house_number, a.road, a.suburb || a.village, dist, province].filter(Boolean);
+      const address = streetParts.join(', ');
+
+      return { province, area, address };
+    }
+
+    // ==================== INDEXEDDB FOR PHOTOS ====================
+    const DB_NAME = 'pns_survey_photos_v2';
+    const DB_STORE = 'photos';
+    function openPhotoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbPutPhoto(item) {
+      const db = await openPhotoDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(item);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+    async function idbGetPhotos(ids) {
+      if (!ids || !ids.length) return [];
+      const db = await openPhotoDB();
+      return Promise.all(ids.map(id => new Promise(res => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const r = tx.objectStore(DB_STORE).get(id);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      }))).then(arr => arr.filter(Boolean));
+    }
+    async function idbDeletePhoto(id) {
+      const db = await openPhotoDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(id);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+
+    // ==================== PURE-JS UNCOMPRESSED ZIP WRITER (ZERO CDN) ====================
+    function makeZipBlob(files) {
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c >>> 0;
+      }
+      const crc32 = (u8) => {
+        let c = 0xffffffff;
+        for (let i = 0; i < u8.length; i++) c = crcTable[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      };
+      const enc = new TextEncoder();
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.bytes;
+        const crc = crc32(data);
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+        locals.push(new Uint8Array(lh), data);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+        centrals.push(new Uint8Array(ch));
+
+        offset += 30 + nameBytes.length + data.length;
+      }
+
+      const cdSize = centrals.reduce((s, a) => s + a.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...locals, ...centrals, new Uint8Array(eocd)], { type: 'application/zip' });
+    }
+
+    // ==================== STATE ====================
+    const $ = id => document.getElementById(id);
+    let state = {
+      editingKey: null,
+      revRange: '',
+      scale: '',
+      pnsStatus: '',
+      pnsDisplay: '',
+      splitActive: false,
+      lePct: 0, thauPct: 0, siPct: 0,
+      selectedProds: new Set(),
+      selectedBrands: new Set(),
+      selectedPains: new Set(),
+      skus: [],
+      photos: [] // { id, name, dataUrl }
+    };
+
+    function loadJSON(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+      catch { return fallback; }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function getConfig() {
+      return Object.assign({ url: '', token: DEFAULT_TOKEN }, loadJSON(LS_CONFIG, {}));
+    }
+    function getRecords() { return loadJSON(LS_RECORDS, []); }
+    function setRecords(arr) { saveJSON(LS_RECORDS, arr); updateSavedBadge(); }
+
+    function getCustomBrands() { return loadJSON(LS_BRANDS, []); }
+    function getAllBrands() {
+      const seen = new Set();
+      const out = [];
+      for (const b of [...DEFAULT_BRANDS, ...getCustomBrands()]) {
+        const clean = String(b || '').trim();
+        if (clean && !seen.has(clean.toLowerCase())) {
+          seen.add(clean.toLowerCase());
+          out.push(clean);
+        }
+      }
+      return out;
+    }
+
+    function getDealerList() {
+      const cached = loadJSON(LS_DEALERS, null);
+      if (Array.isArray(cached) && cached.length > 0) return cached;
+      return Array.isArray(window.SEED_DEALERS) ? window.SEED_DEALERS : [];
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function slugifyVN(str) {
+      return String(str || 'DaiLy')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+        .slice(0, 36) || 'DaiLy';
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // ==================== RENDER BRAND CHIPS (STABLE — NO SCROLL JUMP!) ====================
+    function createBrandButton(brand) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (brand.toLowerCase() === 'panasonic' ? ' pns-special' : '');
+      btn.dataset.brand = brand;
+      const isSel = state.selectedBrands.has(brand);
+      btn.setAttribute('aria-pressed', String(isSel));
+      if (isSel) btn.classList.add('active');
+      btn.textContent = brand;
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        // Direct in-place class toggle -> ZERO DOM rebuild, ZERO scroll jump!
+        if (state.selectedBrands.has(brand)) {
+          state.selectedBrands.delete(brand);
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        } else {
+          state.selectedBrands.add(brand);
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+        saveDraft();
+      });
+      return btn;
+    }
+
+    function renderBrandChips() {
+      const box = $('brandChips');
+      box.innerHTML = '';
+      for (const b of getAllBrands()) {
+        box.appendChild(createBrandButton(b));
+      }
+    }
+
+    function addCustomBrand(rawName) {
+      const clean = String(rawName || '').trim();
+      if (!clean) return;
+      const all = getAllBrands();
+      let existing = all.find(x => x.toLowerCase() === clean.toLowerCase());
+      if (!existing) {
+        const customs = getCustomBrands();
+        customs.push(clean);
+        saveJSON(LS_BRANDS, customs);
+        state.selectedBrands.add(clean);
+        $('brandChips').appendChild(createBrandButton(clean));
+        // Push quietly to Google Sheet Cau_Hinh if configured
+        const cfg = getConfig();
+        if (cfg.url && navigator.onLine) {
+          fetch(cfg.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ token: cfg.token, action: 'add_brand', brand: clean })
+          }).catch(() => {});
+        }
+        toast(`Đã thêm & lưu hãng "${clean}"`);
+      } else {
+        state.selectedBrands.add(existing);
+        const btn = $('brandChips').querySelector(`[data-brand="${CSS.escape(existing)}"]`);
+        if (btn) { btn.classList.add('active'); btn.setAttribute('aria-pressed', 'true'); }
+        toast(`Đã chọn hãng "${existing}"`);
+      }
+      $('newBrandInput').value = '';
+      saveDraft();
+    }
+
+    // ==================== CHANNEL SPLIT SLIDERS ====================
+    function renderSplitUI() {
+      const active = state.splitActive;
+      $('slLe').value = active ? state.lePct : 0;
+      $('slThau').value = active ? state.thauPct : 0;
+      $('slSi').value = active ? state.siPct : 0;
+      $('valLe').textContent = active ? state.lePct + '%' : '—';
+      $('valThau').textContent = active ? state.thauPct + '%' : '—';
+      $('valSi').textContent = active ? state.siPct + '%' : '—';
+      $('barLe').style.width = active ? state.lePct + '%' : '0%';
+      $('barThau').style.width = active ? state.thauPct + '%' : '0%';
+      $('barSi').style.width = active ? state.siPct + '%' : '0%';
+
+      const key = active ? `${state.lePct},${state.thauPct},${state.siPct}` : '';
+      $('channelPresets').querySelectorAll('.chip').forEach(btn => {
+        const match = btn.dataset.split === key;
+        btn.classList.toggle('active', match);
+        btn.setAttribute('aria-pressed', String(match));
+      });
+    }
+
+    function handleSliderChange(changedKey, newVal) {
+      const v = Math.max(0, Math.min(100, Math.round(Number(newVal) / 5) * 5));
+      state.splitActive = true;
+      const others = ['lePct', 'thauPct', 'siPct'].filter(k => k !== changedKey);
+      state[changedKey] = v;
+      const remain = 100 - v;
+      const sumOthers = state[others[0]] + state[others[1]];
+      if (sumOthers === 0) {
+        state[others[0]] = remain;
+        state[others[1]] = 0;
+      } else {
+        const first = Math.round((state[others[0]] / sumOthers) * remain / 5) * 5;
+        state[others[0]] = Math.max(0, Math.min(remain, first));
+        state[others[1]] = remain - state[others[0]];
+      }
+      renderSplitUI();
+      saveDraft();
+    }
+
+    // ==================== MULTI-SKU COMPETITOR PRICES ====================
+    function renderSkuList() {
+      const box = $('skuList');
+      box.innerHTML = '';
+      state.skus.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'sku-card';
+        card.innerHTML = `
+          <div class="sku-head">
+            <span>SKU #${idx + 1}</span>
+            <button type="button" class="btn btn-danger btn-sm" data-del-sku="${idx}">✕ Xóa</button>
+          </div>
+          <div class="sku-grid">
+            <div>
+              <label for="skuBrand_${idx}">Hãng</label>
+              <input type="text" id="skuBrand_${idx}" data-sku-field="brand" data-idx="${idx}" placeholder="VD: Rạng Đông" value="${escapeAttr(item.brand)}">
+            </div>
+            <div>
+              <label for="skuPrice_${idx}">Giá (VND)</label>
+              <input type="text" id="skuPrice_${idx}" inputmode="numeric" data-sku-field="price" data-idx="${idx}" placeholder="VD: 55000" value="${escapeAttr(item.price)}">
+            </div>
+            <div class="full">
+              <label for="skuDesc_${idx}">SKU / Mô tả sản phẩm</label>
+              <input type="text" id="skuDesc_${idx}" data-sku-field="sku" data-idx="${idx}" placeholder="VD: Downlight AT04 9W đổi màu" value="${escapeAttr(item.sku)}">
+            </div>
+          </div>`;
+        box.appendChild(card);
+      });
+    }
+
+    function escapeAttr(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+    }
+
+    // ==================== PHOTOS (COMPRESSED + AUTO FILENAME) ====================
+    function makePhotoFilename(index) {
+      const slug = slugifyVN($('fName').value || 'DaiLy');
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const ymd = `${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}`;
+      const hm  = `${pad(now.getHours())}${pad(now.getMinutes())}`;
+      return `${slug}_${ymd}_${hm}_${index}.jpg`;
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(reader.error);
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve(reader.result);
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else        { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.84));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotos() {
+      const grid = $('photoGrid');
+      grid.innerHTML = '';
+      state.photos.forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'photo-item';
+        const img = document.createElement('img');
+        img.src = p.dataUrl;
+        img.alt = p.name;
+        img.width = 160; img.height = 104;
+        const nm = document.createElement('div');
+        nm.className = 'photo-name';
+        nm.textContent = p.name;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'photo-del';
+        del.setAttribute('aria-label', 'Xóa ảnh');
+        del.textContent = '✕';
+        del.addEventListener('click', async () => {
+          state.photos.splice(idx, 1);
+          await idbDeletePhoto(p.id).catch(() => {});
+          renderPhotos();
+          saveDraft();
+        });
+        div.append(img, nm, del);
+        grid.appendChild(div);
+      });
+    }
+
+    function dataUrlToBytes(dataUrl) {
+      const b64 = dataUrl.split(',')[1] || '';
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    async function shareOrDownloadPhotos() {
+      if (!state.photos.length) { toast('Chưa có ảnh nào để chia sẻ'); return; }
+      const files = state.photos.map(p => new File([dataUrlToBytes(p.dataUrl)], p.name, { type: 'image/jpeg' }));
+      if (navigator.canShare && navigator.canShare({ files })) {
+        try {
+          await navigator.share({ files, title: `Ảnh ${$('fName').value || 'đại lý'}` });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      // Fallback: download clean ZIP
+      const zip = makeZipBlob(state.photos.map(p => ({ name: p.name, bytes: dataUrlToBytes(p.dataUrl) })));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zip);
+      a.download = `Anh_${slugifyVN($('fName').value || 'DaiLy')}_${todayISO()}.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      toast('Đã tải file ZIP ảnh về máy!');
+    }
+
+    // ==================== GPS (OLD ADMIN NAMES ONLY, NO DEALER AUTO-SUGGEST) ====================
+    async function fetchGPS() {
+      if (!navigator.geolocation) {
+        toast('Trình duyệt không hỗ trợ GPS');
+        return;
+      }
+      const btn = $('btnGetGps');
+      const note = $('gpsNote');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang định vị...';
+      note.textContent = 'Đang lấy tọa độ GPS...';
+      note.classList.add('show');
+
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const mapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        $('fMaps').value = mapsUrl;
+        note.textContent = `Đã lấy tọa độ (${lat}, ${lng}). Đang tra Tỉnh / Xã (địa chính cũ)...`;
+
+        try {
+          const resp = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=vi&addressdetails=1`
+          );
+          if (resp.ok) {
+            const json = await resp.json();
+            const mapped = mapOldAdminFromNominatim(json.address, Number(lat), Number(lng));
+            if (mapped.province) $('fProvince').value = mapped.province;
+            if (mapped.area) $('fArea').value = mapped.area;
+            if (!$('fAddress').value.trim() && mapped.address) $('fAddress').value = mapped.address;
+            note.textContent = `📍 Đã điền địa chính cũ: ${mapped.province || '?'} — ${mapped.area || '?'} (sai số ~${Math.round(pos.coords.accuracy)}m)`;
+          } else {
+            note.textContent = `📍 Đã gắn link Maps (${lat}, ${lng}). Không tra được tên đường (có thể mất mạng).`;
+          }
+        } catch {
+          note.textContent = `📍 Đã gắn link Maps (${lat}, ${lng}). Ngoại tuyến nên fen gõ tay Tỉnh/Khu vực nhé.`;
+        }
+
+        btn.disabled = false;
+        btn.textContent = '📍 Lấy vị trí GPS';
+        saveDraft();
+      }, (err) => {
+        btn.disabled = false;
+        btn.textContent = '📍 Lấy vị trí GPS';
+        note.textContent = 'Không lấy được GPS: hãy cho phép quyền Vị trí trong Cài đặt Safari/iPhone.';
+        toast('Chưa lấy được GPS');
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 });
+    }
+
+    // ==================== COLLECT / LOAD FORM DATA ====================
+    function collectRecord() {
+      const date = $('fDate').value || todayISO();
+      const name = $('fName').value.trim();
+      const key = state.editingKey || `${date}|${name.toLowerCase()}`;
+      return {
+        key,
+        code: $('fCode').value.trim().toUpperCase(),
+        date,
+        name,
+        phone: $('fPhone').value.trim(),
+        province: $('fProvince').value.trim(),
+        area: $('fArea').value.trim(),
+        address: $('fAddress').value.trim(),
+        maps: $('fMaps').value.trim(),
+        revRange: state.revRange,
+        scale: state.scale,
+        mainProducts: Array.from(state.selectedProds).join(', '),
+        topBrands: Array.from(state.selectedBrands).join(', '),
+        lePct: state.splitActive ? state.lePct : '',
+        thauPct: state.splitActive ? state.thauPct : '',
+        siPct: state.splitActive ? state.siPct : '',
+        pnsStatus: state.pnsStatus,
+        pnsDisplay: state.pnsDisplay,
+        painPoint: Array.from(state.selectedPains).join(', '),
+        notes: $('fNotes').value.trim(),
+        promo: $('fPromo').value.trim(),
+        prices: state.skus.filter(s => s.brand.trim() || s.sku.trim() || String(s.price).trim()),
+        actionItem: $('fAction').value.trim(),
+        priority: $('fPriority').value,
+        followUp: $('fFollowUp').value,
+        photoNames: state.photos.map(p => p.name).join('; '),
+        photoIds: state.photos.map(p => p.id),
+        customBrands: getCustomBrands(),
+        synced: false,
+        savedAt: new Date().toISOString()
+      };
+    }
+
+    function applyChipSelections() {
+      $('revRangeChips').querySelectorAll('.chip').forEach(btn => {
+        const on = btn.dataset.rev === state.revRange;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      $('scaleGroup').querySelectorAll('.seg-btn').forEach(btn => {
+        const on = btn.dataset.scale === state.scale;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      $('prodChips').querySelectorAll('.chip').forEach(btn => {
+        const on = state.selectedProds.has(btn.dataset.prod);
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      $('pnsStatusChips').querySelectorAll('.chip').forEach(btn => {
+        const on = btn.dataset.pns === state.pnsStatus;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      $('pnsDisplayGroup').querySelectorAll('.seg-btn').forEach(btn => {
+        const on = btn.dataset.disp === state.pnsDisplay;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      $('painChips').querySelectorAll('.chip').forEach(btn => {
+        const on = state.selectedPains.has(btn.dataset.pain);
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      renderBrandChips();
+      renderSplitUI();
+      renderSkuList();
+    }
+
+    async function loadIntoForm(rec, isEditRecord = false) {
+      state.editingKey = isEditRecord ? rec.key : null;
+      $('fDate').value = isEditRecord ? (rec.date || todayISO()) : todayISO();
+      $('fCode').value = rec.code || '';
+      $('fName').value = rec.name || '';
+      $('fPhone').value = rec.phone || '';
+      $('fProvince').value = rec.province || '';
+      $('fArea').value = rec.area || '';
+      $('fAddress').value = rec.address || '';
+      $('fMaps').value = rec.maps || '';
+      $('fNotes').value = isEditRecord ? (rec.notes || '') : '';
+      $('fPromo').value = isEditRecord ? (rec.promo || '') : '';
+      $('fAction').value = isEditRecord ? (rec.actionItem || '') : '';
+      $('fPriority').value = isEditRecord ? (rec.priority || '') : '';
+      $('fFollowUp').value = isEditRecord ? (rec.followUp || '') : '';
+
+      state.revRange = rec.revRange || '';
+      state.scale = rec.scale || '';
+      state.pnsStatus = rec.pnsStatus || '';
+      state.pnsDisplay = rec.pnsDisplay || '';
+      state.selectedProds = new Set(String(rec.mainProducts || '').split(/[,;]+/).map(s=>s.trim()).filter(Boolean));
+      state.selectedBrands = new Set();
+      const allB = getAllBrands();
+      for (const b of String(rec.topBrands || '').split(/[,;]+/).map(s=>s.trim()).filter(Boolean)) {
+        const match = allB.find(x => x.toLowerCase() === b.toLowerCase());
+        if (match) state.selectedBrands.add(match);
+        else {
+          const c = getCustomBrands(); c.push(b); saveJSON(LS_BRANDS, c);
+          state.selectedBrands.add(b);
+        }
+      }
+      state.selectedPains = new Set(String(rec.painPoint || '').split(/[,;]+/).map(s=>s.trim()).filter(Boolean));
+
+      const hasSplit = rec.lePct !== '' && rec.lePct != null && !isNaN(Number(rec.lePct));
+      state.splitActive = hasSplit;
+      state.lePct = hasSplit ? Number(rec.lePct) : 0;
+      state.thauPct = hasSplit ? Number(rec.thauPct || 0) : 0;
+      state.siPct = hasSplit ? Number(rec.siPct || 0) : 0;
+
+      state.skus = (isEditRecord && Array.isArray(rec.prices)) ? rec.prices.map(p => ({ ...p })) : [];
+      $('accPrice').open = state.skus.length > 0;
+
+      if (isEditRecord && Array.isArray(rec.photoIds) && rec.photoIds.length) {
+        state.photos = await idbGetPhotos(rec.photoIds);
+      } else {
+        state.photos = [];
+      }
+
+      if (isEditRecord) {
+        $('editBannerText').textContent = `Đang sửa phiếu: ${rec.name} (${rec.date}) — Lưu sẽ cập nhật đè, không trùng dòng`;
+        $('editBanner').classList.add('show');
+      } else {
+        $('editBanner').classList.remove('show');
+      }
+      $('gpsNote').classList.remove('show');
+      applyChipSelections();
+      renderPhotos();
+      saveDraft();
+    }
+
+    function resetForm() {
+      state = {
+        editingKey: null, revRange: '', scale: '', pnsStatus: '', pnsDisplay: '',
+        splitActive: false, lePct: 0, thauPct: 0, siPct: 0,
+        selectedProds: new Set(), selectedBrands: new Set(), selectedPains: new Set(),
+        skus: [], photos: []
+      };
+      $('surveyForm').reset();
+      $('fDate').value = todayISO();
+      $('editBanner').classList.remove('show');
+      $('gpsNote').classList.remove('show');
+      $('accPrice').open = false;
+      $('accAction').open = false;
+      applyChipSelections();
+      renderPhotos();
+      localStorage.removeItem(LS_DRAFT);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function saveDraft() {
+      const draft = collectRecord();
+      saveJSON(LS_DRAFT, draft);
+    }
+
+    // ==================== SYNC WITH GOOGLE SHEET (CODE.GS UPSERT) ====================
+    function updateSyncPill() {
+      const cfg = getConfig();
+      const pending = getRecords().filter(r => !r.synced).length;
+      const dot = $('syncDot');
+      const lbl = $('syncLabel');
+      dot.className = 'dot';
+      if (!cfg.url) {
+        dot.classList.add('warn');
+        lbl.textContent = 'Chưa gắn link Sheet (vào ⚙️)';
+      } else if (!navigator.onLine) {
+        dot.classList.add('off');
+        lbl.textContent = pending ? `Offline — ${pending} phiếu chờ gửi` : 'Đang ngoại tuyến';
+      } else if (pending > 0) {
+        dot.classList.add('warn');
+        lbl.textContent = `${pending} phiếu chờ gửi Sheet`;
+      } else {
+        lbl.textContent = 'Đã nối Google Sheet';
+      }
+    }
+
+    function updateSavedBadge() {
+      const recs = getRecords();
+      $('savedCountBadge').textContent = recs.length;
+      updateSyncPill();
+    }
+
+    async function pushRecordToSheet(rec) {
+      const cfg = getConfig();
+      if (!cfg.url || !navigator.onLine) return { ok: false, offline: true };
+      const resp = await fetch(cfg.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ token: cfg.token, action: 'upsert_survey', record: rec })
+      });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    }
+
+    async function syncAllPending(silent = false) {
+      const cfg = getConfig();
+      if (!cfg.url) {
+        if (!silent) toast('Chưa gắn link Google Sheet — bấm ⚙️ để dán link');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!silent) toast('Đang mất mạng — phiếu vẫn an toàn trên máy');
+        return;
+      }
+      const recs = getRecords();
+      let okCount = 0;
+      for (const r of recs) {
+        if (r.synced) continue;
+        try {
+          const res = await pushRecordToSheet(r);
+          if (res && res.ok) {
+            r.synced = true;
+            if (res.code) r.code = res.code;
+            okCount++;
+          }
+        } catch {}
+      }
+      setRecords(recs);
+      renderSavedList();
+      if (!silent) toast(okCount ? `Đã đồng bộ ${okCount} phiếu lên Google Sheet!` : 'Tất cả phiếu đã lên Sheet rồi');
+    }
+
+    async function pullDealersFromSheet(silent = false) {
+      const cfg = getConfig();
+      if (!cfg.url) {
+        if (!silent) $('cfgStatus').textContent = 'Vui lòng dán Web App URL trước.';
+        return;
+      }
+      if (!silent) $('cfgStatus').textContent = '⏳ Đang tải danh sách đại lý từ Google Sheet...';
+      try {
+        const u = cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token);
+        const resp = await fetch(u);
+        const data = await resp.json();
+        if (!data.ok) throw new Error(data.error || 'Lỗi xác thực');
+        if (Array.isArray(data.dealers) && data.dealers.length) {
+          saveJSON(LS_DEALERS, data.dealers);
+        }
+        if (Array.isArray(data.brands) && data.brands.length) {
+          const cur = getCustomBrands();
+          const merged = Array.from(new Set([...cur, ...data.brands]));
+          saveJSON(LS_BRANDS, merged);
+          renderBrandChips();
+        }
+        if (!silent) {
+          $('cfgStatus').textContent = `✅ Kết nối thành công! Đã tải ${data.dealers.length} đại lý & ${data.brands.length} hãng.`;
+          toast(`Đã tải ${data.dealers.length} đại lý từ Sheet!`);
+        }
+      } catch (e) {
+        if (!silent) $('cfgStatus').textContent = '❌ Không kết nối được: ' + e.message;
+      }
+      updateSyncPill();
+    }
+
+    // ==================== MODAL RENDERERS ====================
+    function renderDealerPicker(q = '') {
+      const list = getDealerList();
+      const kw = q.trim().toLowerCase();
+      const filtered = kw ? list.filter(d =>
+        (d.name || '').toLowerCase().includes(kw) ||
+        (d.code || '').toLowerCase().includes(kw) ||
+        (d.phone || '').toLowerCase().includes(kw) ||
+        (d.province || '').toLowerCase().includes(kw) ||
+        (d.area || '').toLowerCase().includes(kw)
+      ) : list;
+
+      $('dealerCountHint').textContent = `Hiển thị ${filtered.length} / ${list.length} đại lý`;
+      const box = $('dealerListBox');
+      box.innerHTML = '';
+      filtered.slice(0, 60).forEach(d => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div class="list-title">
+            <span>${escapeAttr(d.name)}</span>
+            <span class="status-tag tag-ok">${escapeAttr(d.code || 'Mới')}</span>
+          </div>
+          <div class="list-sub">${escapeAttr([d.province, d.area, d.phone, d.pnsStatus].filter(Boolean).join(' • '))}</div>`;
+        div.addEventListener('click', () => {
+          loadIntoForm(d, false);
+          $('dlgDealers').close();
+          toast(`Đã nạp thông tin ${d.name} (${d.code})`);
+        });
+        box.appendChild(div);
+      });
+    }
+
+    function renderSavedList() {
+      const recs = getRecords();
+      const box = $('savedListBox');
+      box.innerHTML = '';
+      if (!recs.length) {
+        box.innerHTML = '<p class="hint">Chưa có phiếu nào lưu trên máy này.</p>';
+        return;
+      }
+      [...recs].reverse().forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div class="list-title">
+            <span>${escapeAttr(r.name)}</span>
+            <span class="status-tag ${r.synced ? 'tag-ok' : 'tag-wait'}">${r.synced ? '✅ Đã lên Sheet' : '⏳ Chờ gửi'}</span>
+          </div>
+          <div class="list-sub">${escapeAttr([r.date, r.code || 'ĐL mới', r.province, r.area, r.pnsStatus].filter(Boolean).join(' • '))}</div>`;
+        div.addEventListener('click', async () => {
+          await loadIntoForm(r, true);
+          $('dlgSaved').close();
+          toast('Đã mở lại phiếu để sửa');
+        });
+        box.appendChild(div);
+      });
+    }
+
+    function exportCSV() {
+      const recs = getRecords();
+      if (!recs.length) { toast('Chưa có phiếu để xuất'); return; }
+      const cols = [
+        'key','code','date','name','phone','province','area','address','maps',
+        'revRange','scale','mainProducts','topBrands','lePct','thauPct','siPct',
+        'pnsStatus','pnsDisplay','painPoint','notes','promo','actionItem','priority','followUp','photoNames'
+      ];
+      const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const lines = [cols.join(',')];
+      recs.forEach(r => lines.push(cols.map(c => esc(r[c])).join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `khao_sat_dai_ly_${todayISO()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+
+    // ==================== EVENT WIRING ====================
+    function wireEvents() {
+      // Revenue range -> auto Scale S/M/B
+      $('revRangeChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        const val = btn.dataset.rev;
+        state.revRange = (state.revRange === val) ? '' : val;
+        if (state.revRange && btn.dataset.scale) {
+          state.scale = btn.dataset.scale;
+        }
+        applyChipSelections();
+        saveDraft();
+      });
+
+      // Manual Scale override
+      $('scaleGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.scale = (state.scale === btn.dataset.scale) ? '' : btn.dataset.scale;
+        applyChipSelections();
+        saveDraft();
+      });
+
+      // Products multi-select (in-place toggle -> zero scroll jump)
+      $('prodChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        const v = btn.dataset.prod;
+        if (state.selectedProds.has(v)) {
+          state.selectedProds.delete(v);
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        } else {
+          state.selectedProds.add(v);
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+        saveDraft();
+      });
+
+      // Add custom brand (button + IME-safe Enter)
+      $('btnAddBrand').addEventListener('click', () => addCustomBrand($('newBrandInput').value));
+      $('newBrandInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          addCustomBrand($('newBrandInput').value);
+        }
+      });
+
+      // Channel presets & sliders
+      $('channelPresets').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        const sp = btn.dataset.split;
+        if (!sp) {
+          state.splitActive = false;
+          state.lePct = state.thauPct = state.siPct = 0;
+        } else {
+          const [l, t, s] = sp.split(',').map(Number);
+          state.splitActive = true;
+          state.lePct = l; state.thauPct = t; state.siPct = s;
+        }
+        renderSplitUI();
+        saveDraft();
+      });
+      $('slLe').addEventListener('input', e => handleSliderChange('lePct', e.target.value));
+      $('slThau').addEventListener('input', e => handleSliderChange('thauPct', e.target.value));
+      $('slSi').addEventListener('input', e => handleSliderChange('siPct', e.target.value));
+
+      // PNS Status single-select
+      $('pnsStatusChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        state.pnsStatus = (state.pnsStatus === btn.dataset.pns) ? '' : btn.dataset.pns;
+        applyChipSelections();
+        saveDraft();
+      });
+
+      // PNS Display 3-level
+      $('pnsDisplayGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.pnsDisplay = (state.pnsDisplay === btn.dataset.disp) ? '' : btn.dataset.disp;
+        applyChipSelections();
+        saveDraft();
+      });
+
+      // Pain points multi-select
+      $('painChips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        const v = btn.dataset.pain;
+        if (state.selectedPains.has(v)) {
+          state.selectedPains.delete(v);
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        } else {
+          state.selectedPains.add(v);
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+        }
+        saveDraft();
+      });
+
+      // Multi-SKU repeater
+      $('btnAddSku').addEventListener('click', () => {
+        state.skus.push({ brand: '', sku: '', price: '' });
+        renderSkuList();
+        saveDraft();
+      });
+      $('skuList').addEventListener('input', (e) => {
+        const idx = Number(e.target.dataset.idx);
+        const f = e.target.dataset.skuField;
+        if (!isNaN(idx) && f && state.skus[idx]) {
+          state.skus[idx][f] = e.target.value;
+          saveDraft();
+        }
+      });
+      $('skuList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-sku]');
+        if (!btn) return;
+        state.skus.splice(Number(btn.dataset.delSku), 1);
+        renderSkuList();
+        saveDraft();
+      });
+
+      // Photos
+      $('btnAddPhotos').addEventListener('click', () => $('photoInput').click());
+      $('photoInput').addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          const dataUrl = await compressImageFile(f);
+          const item = {
+            id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            name: makePhotoFilename(state.photos.length + 1),
+            dataUrl
+          };
+          state.photos.push(item);
+          await idbPutPhoto(item).catch(() => {});
+        }
+        e.target.value = '';
+        renderPhotos();
+        saveDraft();
+        if (files.length) toast(`Đã lưu ${files.length} ảnh trên máy`);
+      });
+      $('btnSharePhotos').addEventListener('click', shareOrDownloadPhotos);
+
+      // GPS & Dealer Picker
+      $('btnGetGps').addEventListener('click', fetchGPS);
+      $('btnPickDealer').addEventListener('click', () => {
+        $('dealerSearch').value = '';
+        renderDealerPicker('');
+        $('dlgDealers').showModal();
+      });
+      $('dealerSearch').addEventListener('input', e => renderDealerPicker(e.target.value));
+
+      // Header & Modals
+      $('btnOpenSaved').addEventListener('click', () => {
+        renderSavedList();
+        $('dlgSaved').showModal();
+      });
+      $('btnOpenSettings').addEventListener('click', () => {
+        const cfg = getConfig();
+        $('cfgUrl').value = cfg.url || '';
+        $('cfgToken').value = cfg.token || DEFAULT_TOKEN;
+        $('cfgStatus').textContent = '';
+        $('dlgSettings').showModal();
+      });
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => $(btn.dataset.close).close());
+      });
+
+      $('btnSaveSettings').addEventListener('click', () => {
+        const url = $('cfgUrl').value.trim();
+        const token = $('cfgToken').value.trim() || DEFAULT_TOKEN;
+        saveJSON(LS_CONFIG, { url, token });
+        updateSyncPill();
+        toast('Đã lưu cài đặt Sheet!');
+        if (url) pullDealersFromSheet(false);
+      });
+      $('btnPullDealers').addEventListener('click', () => pullDealersFromSheet(false));
+      $('btnSyncAll').addEventListener('click', () => syncAllPending(false));
+      $('btnExportCsv').addEventListener('click', exportCSV);
+
+      // New / Cancel edit
+      $('btnNewForm').addEventListener('click', () => {
+        if ($('fName').value.trim() && !confirm('Xóa nháp hiện tại để tạo phiếu mới?')) return;
+        resetForm();
+        toast('Sẵn sàng nhập đại lý mới');
+      });
+      $('btnCancelEdit').addEventListener('click', () => {
+        resetForm();
+        toast('Đã chuyển sang tạo phiếu mới');
+      });
+
+      // Auto-save draft on any text input
+      $('surveyForm').addEventListener('input', () => saveDraft());
+
+      // Submit Form -> Save locally + Upsert to Google Sheet
+      $('surveyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameEl = $('fName');
+        if (!nameEl.value.trim()) {
+          nameEl.setAttribute('aria-invalid', 'true');
+          nameEl.focus();
+          toast('Fen nhập Tên đại lý trước khi lưu nhé!');
+          return;
+        }
+        nameEl.removeAttribute('aria-invalid');
+
+        const btn = $('btnSave');
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang lưu...';
+
+        const rec = collectRecord();
+        const recs = getRecords();
+        const idx = recs.findIndex(r => r.key === rec.key);
+        if (idx >= 0) recs[idx] = rec;
+        else recs.push(rec);
+        setRecords(recs);
+        localStorage.removeItem(LS_DRAFT);
+
+        try {
+          const res = await pushRecordToSheet(rec);
+          if (res && res.ok) {
+            rec.synced = true;
+            if (res.code) rec.code = res.code;
+            const i2 = recs.findIndex(r => r.key === rec.key);
+            if (i2 >= 0) recs[i2] = rec;
+            setRecords(recs);
+            toast(res.action === 'updated'
+              ? `✅ Đã cập nhật đè ${rec.name} lên Sheet!`
+              : `✅ Đã lưu & gửi ${rec.name} (${rec.code || ''}) lên Sheet!`);
+            resetForm();
+          } else {
+            toast('💾 Đã lưu trên máy — sẽ tự gửi Sheet khi có mạng & gắn link!');
+            resetForm();
+          }
+        } catch (err) {
+          toast('💾 Đã lưu trên máy (gửi Sheet lỗi, bấm Đồng bộ sau)');
+          resetForm();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 Lưu & Gửi Sheet';
+        }
+      });
+
+      window.addEventListener('online', () => {
+        updateSyncPill();
+        syncAllPending(true);
+      });
+      window.addEventListener('offline', updateSyncPill);
+    }
+
+    // ==================== INIT ====================
+    async function init() {
+      $('fDate').value = todayISO();
+      renderBrandChips();
+      wireEvents();
+
+      const draft = loadJSON(LS_DRAFT, null);
+      if (draft && (draft.name || draft.phone || draft.notes)) {
+        await loadIntoForm(draft, !!draft.editingKey);
+      } else {
+        applyChipSelections();
+      }
+
+      updateSavedBadge();
+      // Quietly refresh dealers from Google Sheet if configured & online
+      const cfg = getConfig();
+      if (cfg.url && navigator.onLine) {
+        pullDealersFromSheet(true);
+        syncAllPending(true);
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
