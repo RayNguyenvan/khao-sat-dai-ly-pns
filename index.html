@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0a1f44">
+  <meta name="theme-color" id="metaThemeColor" content="#0b111b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Khảo sát ĐL">
@@ -11,34 +11,126 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <title>Khảo sát Đại lý — Panasonic Lighting</title>
+  <script>
+    try {
+      var t = localStorage.getItem('pns_survey_theme_v1') || 'dark';
+      document.documentElement.dataset.theme = t;
+      var m = document.getElementById('metaThemeColor');
+      if (m) m.content = (t === 'light') ? '#0a1f44' : '#0b111b';
+    } catch (e) {}
+  </script>
   <style>
     :root {
-      --bg: #f2f4f8;
-      --surface: #ffffff;
-      --surface-2: #f7f9fc;
-      --track: #ebeef4;
-      --navy: #0a1f44;
-      --brand: #0054a6;
-      --brand-2: #006cd1;
-      --brand-soft: #eaf3ff;
-      --text: #0f172a;
-      --text-2: #334155;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --border-focus: #0054a6;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --amber: #b45309;
-      --amber-bg: #fef3c7;
-      --red: #dc2626;
-      --red-bg: #fee2e2;
+      color-scheme: dark;
+      --bg: #0b111b;
+      --surface: #141d2b;
+      --surface-2: #1b2638;
+      --surface-focus: #223047;
+      --track: #0e1623;
+      --heading: #f1f5f9;
+      --header-bg: linear-gradient(135deg, #0b1526 0%, #10284f 65%, #163b75 100%);
+      --dlg-head-bg: linear-gradient(135deg, #0d1a30, #163b75);
+      --brand: #3b82f6;
+      --brand-2: #2563eb;
+      --brand-soft: rgba(59, 130, 246, 0.16);
+      --brand-soft-active: rgba(59, 130, 246, 0.28);
+      --brand-border: rgba(96, 165, 250, 0.35);
+      --brand-text: #93c5fd;
+      --text: #e8eef8;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --placeholder: #64748b;
+      --border: #28354a;
+      --divider: #202c3f;
+      --card-border: rgba(148, 163, 184, 0.12);
+      --border-focus: #60a5fa;
+      --focus-ring: rgba(59, 130, 246, 0.28);
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(74, 222, 128, 0.42);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.42);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-border: rgba(248, 113, 113, 0.40);
+      --info-bg: rgba(99, 102, 241, 0.16);
+      --info-border: rgba(129, 140, 248, 0.38);
+      --info-text: #c7d2fe;
+      --seg-active-bg: #24354f;
+      --seg-active-text: #93c5fd;
+      --pns-chip-bg: rgba(59, 130, 246, 0.14);
+      --pns-chip-border: rgba(96, 165, 250, 0.45);
+      --pns-chip-active-bg: #1d4ed8;
+      --si-bg: rgba(16, 185, 129, 0.14);
+      --si-border: rgba(52, 211, 153, 0.45);
+      --si-text: #34d399;
+      --bar-bg: rgba(11, 17, 27, 0.90);
+      --bar-border: rgba(148, 163, 184, 0.14);
+      --acc-open-bg: #182334;
+      --backdrop-bg: rgba(2, 6, 14, 0.72);
+      --toast-bg: rgba(30, 41, 59, 0.96);
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.34);
+      --shadow-seg: 0 2px 8px rgba(0, 0, 0, 0.32);
       --radius-lg: 20px;
       --radius-md: 13px;
       --radius-sm: 10px;
-      --shadow-card: 0 2px 14px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
-      --shadow-seg: 0 2px 8px rgba(15, 23, 42, 0.10);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f2f4f8;
+      --surface: #ffffff;
+      --surface-2: #f7f9fc;
+      --surface-focus: #ffffff;
+      --track: #ebeef4;
+      --heading: #0a1f44;
+      --header-bg: linear-gradient(135deg, #0a1f44 0%, #004691 65%, #0060bf 100%);
+      --dlg-head-bg: linear-gradient(135deg, #0a1f44, #0054a6);
+      --brand: #0054a6;
+      --brand-2: #006cd1;
+      --brand-soft: #eaf3ff;
+      --brand-soft-active: #d6e8ff;
+      --brand-border: #c8dfff;
+      --brand-text: #0054a6;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --placeholder: #94a3b8;
+      --border: #e2e8f0;
+      --divider: #f1f5f9;
+      --card-border: rgba(15, 23, 42, 0.06);
+      --border-focus: #0054a6;
+      --focus-ring: rgba(0, 84, 166, 0.16);
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #4ade80;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --amber-border: #fbbf24;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --red-border: #fecaca;
+      --info-bg: #eef2ff;
+      --info-border: #c7d2fe;
+      --info-text: #1e1b4b;
+      --seg-active-bg: #ffffff;
+      --seg-active-text: #0054a6;
+      --pns-chip-bg: #f0f7ff;
+      --pns-chip-border: #93c5fd;
+      --pns-chip-active-bg: #0a1f44;
+      --si-bg: #ecfdf5;
+      --si-border: #6ee7b7;
+      --si-text: #047857;
+      --bar-bg: rgba(255, 255, 255, 0.92);
+      --bar-border: rgba(15, 23, 42, 0.08);
+      --acc-open-bg: #fafcff;
+      --backdrop-bg: rgba(15, 23, 42, 0.52);
+      --toast-bg: rgba(10, 31, 68, 0.94);
+      --shadow-card: 0 2px 14px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-seg: 0 2px 8px rgba(15, 23, 42, 0.10);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -65,10 +157,11 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: linear-gradient(135deg, #0a1f44 0%, #004691 65%, #0060bf 100%);
+      background: var(--header-bg);
       color: #fff;
-      padding: calc(12px + var(--safe-top)) 16px 14px;
-      box-shadow: 0 4px 20px rgba(10, 31, 68, 0.22);
+      padding: calc(12px + var(--safe-top)) 14px 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .header-inner {
@@ -77,32 +170,32 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand-block {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
     }
 
     .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
       display: grid;
       place-items: center;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       flex-shrink: 0;
     }
 
     .app-title-wrap { min-width: 0; }
     .app-title-wrap h1 {
       margin: 0;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 700;
       letter-spacing: -0.015em;
       white-space: nowrap;
@@ -115,7 +208,7 @@
       align-items: center;
       gap: 5px;
       margin-top: 2px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: rgba(255, 255, 255, 0.88);
       white-space: nowrap;
       overflow: hidden;
@@ -136,19 +229,19 @@
 
     .header-actions {
       display: flex;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .hdr-btn {
-      min-height: 38px;
-      padding: 6px 11px;
-      border-radius: 11px;
+      min-height: 36px;
+      padding: 5px 9px;
+      border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.13);
       color: #fff;
       font: inherit;
-      font-size: 0.83rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -160,23 +253,23 @@
     .hdr-btn:active { background: rgba(255, 255, 255, 0.26); }
 
     .hdr-icon-btn {
-      width: 38px;
+      width: 36px;
       padding: 0;
       justify-content: center;
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .badge {
       background: #ffd43b;
-      color: var(--navy);
+      color: #0a1f44;
       border-radius: 999px;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 800;
     }
 
@@ -190,7 +283,7 @@
     .edit-banner {
       display: none;
       background: var(--amber-bg);
-      border: 1px solid #fbbf24;
+      border: 1px solid var(--amber-border);
       color: var(--amber);
       border-radius: var(--radius-md);
       padding: 11px 13px;
@@ -206,7 +299,7 @@
     /* ==================== CLEAN iOS CARDS (SEMANTIC FIELDSET) ==================== */
     .card {
       background: var(--surface);
-      border: 1px solid rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
       padding: 18px 16px 16px;
       margin: 0 0 14px;
@@ -216,7 +309,7 @@
 
     fieldset.card {
       /* Reset ugly native fieldset border & legend cutout */
-      border: 1px solid rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--card-border);
     }
 
     fieldset.card > legend {
@@ -224,13 +317,13 @@
       width: 100%;
       padding: 0 0 13px;
       margin: 0 0 14px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--divider);
       display: flex;
       align-items: center;
       gap: 9px;
       font-size: 0.94rem;
       font-weight: 800;
-      color: var(--navy);
+      color: var(--heading);
       letter-spacing: -0.01em;
     }
     fieldset.card > legend + * { clear: both; }
@@ -240,7 +333,7 @@
       height: 26px;
       border-radius: 8px;
       background: var(--brand-soft);
-      color: var(--brand);
+      color: var(--brand-text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -335,7 +428,7 @@
     }
 
     select {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 12px center;
       padding-right: 36px;
@@ -350,7 +443,7 @@
       line-height: 1.5;
     }
 
-    input::placeholder, textarea::placeholder { color: #94a3b8; }
+    input::placeholder, textarea::placeholder { color: var(--placeholder); }
 
     input:focus-visible,
     select:focus-visible,
@@ -358,16 +451,16 @@
     button:focus-visible,
     summary:focus-visible {
       outline: none;
-      background: #fff;
+      background: var(--surface-focus);
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3.5px rgba(0, 84, 166, 0.16);
+      box-shadow: 0 0 0 3.5px var(--focus-ring);
     }
 
     input:user-invalid,
     select:user-invalid,
     textarea:user-invalid {
       border-color: var(--red);
-      background: #fff5f5;
+      background: var(--red-bg);
     }
 
     /* ==================== QUICK ACTION BUTTONS ==================== */
@@ -403,14 +496,14 @@
 
     .btn-soft {
       background: var(--brand-soft);
-      border-color: #c8dfff;
-      color: var(--brand);
+      border-color: var(--brand-border);
+      color: var(--brand-text);
     }
-    .btn-soft:active { background: #d6e8ff; }
+    .btn-soft:active { background: var(--brand-soft-active); }
 
     .btn-danger {
       background: var(--red-bg);
-      border-color: #fecaca;
+      border-color: var(--red-border);
       color: var(--red);
     }
 
@@ -433,8 +526,8 @@
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       background: var(--brand-soft);
-      border: 1px solid #c8dfff;
-      color: var(--navy);
+      border: 1px solid var(--brand-border);
+      color: var(--heading);
       display: none;
       margin-bottom: 14px;
       line-height: 1.4;
@@ -474,13 +567,13 @@
     }
 
     .chip.pns-special {
-      border-color: #93c5fd;
-      background: #f0f7ff;
-      color: var(--brand);
+      border-color: var(--pns-chip-border);
+      background: var(--pns-chip-bg);
+      color: var(--brand-text);
     }
     .chip.pns-special.active {
-      background: var(--navy);
-      border-color: var(--navy);
+      background: var(--pns-chip-active-bg);
+      border-color: var(--pns-chip-active-bg);
       color: #fff;
       box-shadow: 0 0 0 2px #ffd43b;
     }
@@ -520,13 +613,13 @@
       margin-top: 2px;
     }
     .seg-btn.active {
-      background: #fff;
-      color: var(--brand);
+      background: var(--seg-active-bg);
+      color: var(--seg-active-text);
       box-shadow: var(--shadow-seg);
     }
-    .seg-btn.disp-yes.active { background: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(21,128,61,0.28); }
-    .seg-btn.disp-low.active { background: #d97706; color: #fff; box-shadow: 0 2px 8px rgba(217,119,6,0.28); }
-    .seg-btn.disp-no.active  { background: var(--red); color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.26); }
+    .seg-btn.disp-yes.active { background: #15803d; color: #fff; box-shadow: 0 2px 8px rgba(21,128,61,0.34); }
+    .seg-btn.disp-low.active { background: #d97706; color: #fff; box-shadow: 0 2px 8px rgba(217,119,6,0.34); }
+    .seg-btn.disp-no.active  { background: #dc2626; color: #fff; box-shadow: 0 2px 8px rgba(220,38,38,0.34); }
 
     /* Inline Add Brand */
     .add-brand-row {
@@ -551,10 +644,10 @@
       border-radius: 999px;
       overflow: hidden;
       display: flex;
-      background: #e2e8f0;
+      background: var(--border);
       margin-bottom: 12px;
     }
-    .split-bar .seg-le   { background: #2563eb; transition: width 0.14s; }
+    .split-bar .seg-le   { background: #3b82f6; transition: width 0.14s; }
     .split-bar .seg-thau { background: #f59e0b; transition: width 0.14s; }
     .split-bar .seg-si   { background: #10b981; transition: width 0.14s; }
 
@@ -584,7 +677,7 @@
       font-size: 0.9rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      color: var(--navy);
+      color: var(--heading);
     }
 
     .pct-grid {
@@ -597,7 +690,7 @@
       padding: 4px 2px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
-      background: #fff;
+      background: var(--surface);
       color: var(--text-2);
       font: inherit;
       font-size: 0.82rem;
@@ -613,13 +706,13 @@
       background: #2563eb;
       border-color: #2563eb;
       color: #fff;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.34);
     }
     .pct-btn.active-thau {
-      background: #f59e0b;
-      border-color: #f59e0b;
+      background: #d97706;
+      border-color: #d97706;
       color: #fff;
-      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28);
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.34);
     }
     .pct-btn:disabled {
       opacity: 0.28;
@@ -634,15 +727,15 @@
       padding: 10px 12px;
       border-radius: 11px;
       border: 1px dashed var(--border);
-      background: #fff;
+      background: var(--surface);
       transition: background 0.14s, border-color 0.14s;
     }
     .split-si-box.has-si {
-      background: #ecfdf5;
+      background: var(--si-bg);
       border-style: solid;
-      border-color: #6ee7b7;
+      border-color: var(--si-border);
     }
-    .split-si-box.has-si .slider-val { color: #047857; }
+    .split-si-box.has-si .slider-val { color: var(--si-text); }
 
     .split-clear-btn {
       margin-left: auto;
@@ -659,15 +752,15 @@
       touch-action: manipulation;
     }
     .split-clear-btn.active {
-      background: var(--navy);
-      border-color: var(--navy);
+      background: var(--brand);
+      border-color: var(--brand);
       color: #fff;
     }
 
     /* ==================== ACCORDION DETAILS ==================== */
     details.acc {
       background: var(--surface);
-      border: 1px solid rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
       margin-bottom: 14px;
       box-shadow: var(--shadow-card);
@@ -678,7 +771,7 @@
       padding: 15px 16px;
       font-weight: 700;
       font-size: 0.92rem;
-      color: var(--navy);
+      color: var(--heading);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -695,13 +788,13 @@
       width: 18px;
       height: 18px;
       flex-shrink: 0;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
       transition: transform 0.2s;
     }
     details.acc[open] > summary::after { transform: rotate(180deg); }
     details.acc[open] > summary {
-      border-bottom: 1px solid #f1f5f9;
-      background: #fafcff;
+      border-bottom: 1px solid var(--divider);
+      background: var(--acc-open-bg);
     }
     .acc-body { padding: 14px 16px 16px; }
 
@@ -720,7 +813,7 @@
       margin-bottom: 10px;
       font-size: 0.8rem;
       font-weight: 800;
-      color: var(--brand);
+      color: var(--brand-text);
       text-transform: uppercase;
     }
     .sku-grid {
@@ -737,7 +830,7 @@
       padding: 12px;
       border-radius: var(--radius-md);
       background: var(--surface-2);
-      border: 1px dashed #93c5fd;
+      border: 1px dashed var(--brand-border);
     }
     .photo-grid {
       display: grid;
@@ -805,19 +898,19 @@
       font-size: 0.82rem;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      background: #eef2ff;
-      border: 1px solid #c7d2fe;
-      color: #1e1b4b;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
       display: none;
       margin-bottom: 12px;
-      line-height: 1.4;
+      line-height: 1.45;
     }
     .ocr-note.show { display: block; }
 
     .revisit-banner {
       display: none;
       background: var(--green-bg);
-      border: 1px solid #4ade80;
+      border: 1px solid var(--green-border);
       color: var(--green);
       border-radius: var(--radius-md);
       padding: 10px 12px;
@@ -845,6 +938,7 @@
       border: none;
       border-radius: 9px;
       background: transparent;
+      color: var(--muted);
       cursor: pointer;
       font-size: 1.05rem;
       display: grid;
@@ -858,10 +952,10 @@
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.92);
+      background: var(--bar-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      border-top: 1px solid var(--bar-border);
       padding: 10px 14px calc(10px + var(--safe-bottom));
     }
     .bottom-inner {
@@ -876,22 +970,24 @@
     dialog {
       width: min(94vw, 520px);
       max-height: 86vh;
-      border: none;
+      border: 1px solid var(--card-border);
       border-radius: 20px;
       padding: 0;
-      box-shadow: 0 24px 60px rgba(10, 31, 68, 0.32);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
       overflow: hidden;
     }
     dialog::backdrop {
-      background: rgba(15, 23, 42, 0.52);
-      backdrop-filter: blur(3px);
+      background: var(--backdrop-bg);
+      backdrop-filter: blur(4px);
     }
     .dlg-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 15px 16px;
-      background: linear-gradient(135deg, var(--navy), var(--brand));
+      background: var(--dlg-head-bg);
       color: #fff;
     }
     .dlg-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
@@ -910,6 +1006,7 @@
       padding: 16px;
       overflow-y: auto;
       max-height: calc(86vh - 66px);
+      background: var(--surface);
     }
 
     .list-item {
@@ -917,14 +1014,14 @@
       border-radius: var(--radius-md);
       padding: 12px 13px;
       margin-bottom: 9px;
-      background: #fff;
+      background: var(--surface-2);
       cursor: pointer;
       transition: background 0.12s, border-color 0.12s;
     }
-    .list-item:active { background: var(--brand-soft); border-color: #93c5fd; }
+    .list-item:active { background: var(--brand-soft); border-color: var(--brand-border); }
     .list-title {
       font-weight: 700;
-      color: var(--navy);
+      color: var(--heading);
       display: flex;
       justify-content: space-between;
       gap: 8px;
@@ -954,13 +1051,14 @@
       left: 50%;
       bottom: calc(84px + var(--safe-bottom));
       transform: translateX(-50%) translateY(16px);
-      background: rgba(10, 31, 68, 0.94);
+      background: var(--toast-bg);
       color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       padding: 11px 18px;
       border-radius: 999px;
       font-size: 0.86rem;
       font-weight: 600;
-      box-shadow: 0 10px 28px rgba(10, 31, 68, 0.3);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
@@ -1000,6 +1098,7 @@
         <button type="button" class="hdr-btn" id="btnOpenSaved">
           Đã lưu <span class="badge" id="savedCountBadge">0</span>
         </button>
+        <button type="button" class="hdr-btn hdr-icon-btn" id="btnToggleTheme" aria-label="Đổi nền sáng / tối" title="Đổi nền sáng / tối">☀️</button>
         <button type="button" class="hdr-btn hdr-icon-btn" id="btnOpenSettings" aria-label="Cài đặt đồng bộ">⚙️</button>
       </div>
     </div>
@@ -1363,12 +1462,12 @@
         <input type="text" id="cfgToken" value="pns-mttn-2026-rin-9f3a8c" autocorrect="off" autocapitalize="none" spellcheck="false">
       </div>
       <div class="field">
-        <label for="cfgGeminiKey">Gemini API Key <span class="label-sub">Miễn phí • Đọc bảng hiệu</span></label>
+        <label for="cfgGeminiKey">Gemini API Key <span class="label-sub">Tùy chọn • Đọc bảng hiệu</span></label>
         <div class="pwd-wrap">
-          <input type="password" id="cfgGeminiKey" placeholder="AIzaSy..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+          <input type="password" id="cfgGeminiKey" placeholder="Bỏ trống nếu đã dán trong Code.gs" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
           <button type="button" class="pwd-toggle" id="btnToggleKey" aria-pressed="false" aria-label="Hiện khóa API">👁️</button>
         </div>
-        <span class="hint">Tạo miễn phí tại <strong>aistudio.google.com/apikey</strong> (lưu riêng trên máy fen, không up lên GitHub). Hoặc dán trong <code>Code.gs</code>.</span>
+        <span class="hint">Nếu đã dán <code>GEMINI_API_KEY</code> vào <code>Code.gs</code> thì <strong>bỏ trống ô này</strong>. Hoặc dán trực tiếp key miễn phí từ <strong>aistudio.google.com/apikey</strong> (chỉ lưu trên máy fen).</span>
       </div>
       <div class="toolbar-row">
         <button type="button" class="btn btn-primary" id="btnSaveSettings">💾 Lưu</button>
@@ -1391,6 +1490,21 @@
     const LS_BRANDS  = 'pns_survey_brands_v2';
     const LS_DEALERS = 'pns_survey_dealers_v2';
     const LS_CONFIG  = 'pns_survey_config_v2';
+    const LS_THEME   = 'pns_survey_theme_v1';
+
+    function applyTheme(theme) {
+      const next = (theme === 'light') ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', next === 'light' ? '#0a1f44' : '#0b111b');
+      const btn = document.getElementById('btnToggleTheme');
+      if (btn) {
+        btn.textContent = (next === 'light') ? '🌙' : '☀️';
+        btn.setAttribute('aria-label', next === 'light' ? 'Chuyển sang nền tối' : 'Chuyển sang nền sáng');
+        btn.setAttribute('title', next === 'light' ? 'Chuyển sang nền tối' : 'Chuyển sang nền sáng');
+      }
+      try { localStorage.setItem(LS_THEME, next); } catch {}
+    }
 
     const DEFAULT_BRANDS = [
       'Rạng Đông', 'Panasonic', 'MPE', 'Nanoco', 'Asia', 'Philips',
@@ -1822,7 +1936,7 @@
         const ocrBtn = document.createElement('button');
         ocrBtn.type = 'button'; ocrBtn.className = 'photo-ocr-btn';
         ocrBtn.textContent = '🔍 Đọc biển';
-        ocrBtn.addEventListener('click', () => readSignboardFromPhoto(p.dataUrl));
+        ocrBtn.addEventListener('click', () => readSignboardFromPhoto(p.dataUrl, true));
         const del = document.createElement('button');
         del.type = 'button'; del.className = 'photo-del'; del.setAttribute('aria-label', 'Xóa ảnh'); del.textContent = '✕';
         del.addEventListener('click', async () => {
@@ -2167,11 +2281,33 @@
       saveDraft();
     }
 
-    async function readSignboardFromPhoto(dataUrl) {
+    function compressDataUrlForOcr(dataUrl, maxDim = 960, quality = 0.72) {
+      return new Promise((resolve) => {
+        const fallbackB64 = String(dataUrl || '').split(',')[1] || '';
+        const img = new Image();
+        img.onerror = () => resolve(fallbackB64);
+        img.onload = () => {
+          let w = img.naturalWidth, h = img.naturalHeight;
+          if (!w || !h) { resolve(fallbackB64); return; }
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else        { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const out = canvas.toDataURL('image/jpeg', quality);
+          resolve(out.split(',')[1] || fallbackB64);
+        };
+        img.src = dataUrl;
+      });
+    }
+
+    async function readSignboardFromPhoto(dataUrl, manual = false) {
       const cfg = getConfig();
       const note = $('ocrNote');
       if (!cfg.geminiKey && !cfg.url) {
-        note.textContent = '💡 Để AI tự đọc tên & SĐT từ bảng hiệu, bấm ⚙️ dán Gemini API Key (miễn phí).';
+        note.textContent = '💡 Để AI tự đọc tên & SĐT từ bảng hiệu, hãy gắn Google Sheet (đã dán GEMINI_API_KEY trong Code.gs) hoặc dán key vào ⚙️.';
         note.classList.add('show');
         return;
       }
@@ -2183,13 +2319,13 @@
 
       note.textContent = '🤖 AI đang đọc tên đại lý & SĐT trên bảng hiệu...';
       note.classList.add('show');
-      const b64 = String(dataUrl || '').split(',')[1] || '';
+      const b64 = await compressDataUrlForOcr(dataUrl, 960, 0.72);
       if (!b64) return;
 
       const prompt = [
         'Đọc bảng hiệu cửa hàng điện nước / đèn chiếu sáng Việt Nam trong ảnh.',
-        'Trích xuất JSON gồm 3 trường:',
-        '- dealerName: tên riêng của cửa hàng / đại lý (KHÔNG lấy tên hãng tài trợ như Panasonic, Rạng Đông, MPE, Nanoco, Cadivi, Sino, Nhựa Bình Minh, Tiền Phong trừ khi đó là tên cửa hàng). Viết hoa chữ cái đầu đẹp, bỏ chữ "CỬA HÀNG" hoặc "ĐẠI LÝ" nếu không cần thiết.',
+        'Chỉ trích xuất JSON gồm đúng 3 trường:',
+        '- dealerName: tên riêng của cửa hàng / đại lý (KHÔNG lấy tên hãng tài trợ như Panasonic, Philips, Rạng Đông, MPE, Nanoco, Cadivi, Sino, Nhựa Bình Minh, Tiền Phong trừ khi đó là tên cửa hàng). Viết hoa chữ cái đầu đẹp, bỏ chữ "CỬA HÀNG" hoặc "ĐẠI LÝ" nếu không cần thiết.',
         '- phones: mảng các số điện thoại đọc được trên bảng hiệu (giữ nguyên định dạng, VD: "0905 123 456").',
         '- address: địa chỉ trên bảng hiệu nếu có (trống nếu không thấy).'
       ].join('\n');
@@ -2197,28 +2333,27 @@
       try {
         let parsed = null;
         if (cfg.geminiKey) {
-          const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(cfg.geminiKey);
+          const resp = await fetch(url, {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': cfg.geminiKey,
-              'Api-Revision': '2026-05-20'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              model: 'gemini-2.5-flash',
-              input: [
-                { type: 'text', text: prompt },
-                { type: 'image', data: b64, mime_type: 'image/jpeg' }
-              ],
-              response_format: {
-                type: 'text',
-                mime_type: 'application/json',
-                schema: {
-                  type: 'object',
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.1,
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: 'OBJECT',
                   properties: {
-                    dealerName: { type: 'string' },
-                    phones: { type: 'array', items: { type: 'string' } },
-                    address: { type: 'string' }
+                    dealerName: { type: 'STRING' },
+                    phones: { type: 'ARRAY', items: { type: 'STRING' } },
+                    address: { type: 'STRING' }
                   },
                   required: ['dealerName', 'phones', 'address']
                 }
@@ -2227,26 +2362,23 @@
           });
           const data = await resp.json();
           if (!resp.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + resp.status));
-          let rawText = '';
-          if (Array.isArray(data.steps)) {
-            for (const st of data.steps) {
-              if (st.type === 'model_output' && Array.isArray(st.content)) {
-                const t = st.content.find(c => c.type === 'text' && c.text);
-                if (t) rawText = t.text;
-              }
-            }
-          } else if (Array.isArray(data.outputs) && data.outputs.length) {
-            rawText = data.outputs[data.outputs.length - 1].text || '';
-          }
+          const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+          const rawText = Array.isArray(parts) ? ((parts.find(p => p.text) || {}).text || '') : '';
+          if (!rawText) throw new Error('Gemini không trả về kết quả');
           parsed = JSON.parse(rawText.replace(/^```json\s*|\s*```$/g, '').trim());
         } else {
           const resp = await fetch(cfg.url, {
             method: 'POST',
+            redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ token: cfg.token, action: 'ocr_signboard', imageBase64: b64, mimeType: 'image/jpeg' })
           });
-          const data = await resp.json();
-          if (!data.ok) throw new Error(data.error || 'Chưa gắn Gemini API Key');
+          if (!resp.ok) throw new Error('Apps Script HTTP ' + resp.status);
+          const textBody = await resp.text();
+          let data = null;
+          try { data = JSON.parse(textBody); }
+          catch { throw new Error('Apps Script chưa trả về JSON (hãy kiểm tra quyền "Bất kỳ ai" & Phiên bản mới)'); }
+          if (!data.ok) throw new Error(data.error || 'Chưa gắn GEMINI_API_KEY trong Code.gs');
           parsed = data.result;
         }
 
@@ -2267,16 +2399,21 @@
         } else {
           state.matchedDealerName = '';
           $('revisitBanner').classList.remove('show');
-          if (dealerName && !$('fName').value.trim()) $('fName').value = dealerName;
+          if (dealerName && (manual || !$('fName').value.trim())) $('fName').value = dealerName;
           if (phoneStr) $('fPhone').value = mergePhones($('fPhone').value, phoneStr);
-          if (ocrAddr && !$('fAddress').value.trim()) $('fAddress').value = ocrAddr;
+          if (ocrAddr && (manual || !$('fAddress').value.trim())) $('fAddress').value = ocrAddr;
           syncPhotoNamesWithDealerName();
           saveDraft();
           note.textContent = `🤖 AI đọc biển: "${dealerName || '—'}" | SĐT: ${phoneStr || '—'}`;
           toast('🤖 Đã điền tên & SĐT từ bảng hiệu!');
         }
       } catch (err) {
-        note.textContent = '⚠️ Chưa đọc được bảng hiệu: ' + err.message;
+        const msg = String((err && err.message) || err || 'Lỗi không rõ');
+        if (/load failed|failed to fetch|networkerror/i.test(msg)) {
+          note.textContent = `⚠️ Chưa kết nối được AI đọc biển (${msg}). Kiểm tra lại: 1) Code.gs đã dán GEMINI_API_KEY + bấm Chạy testOcrKey + triển khai Phiên bản mới ("Bất kỳ ai") chưa; 2) Hoặc dán key vào ⚙️.`;
+        } else {
+          note.textContent = '⚠️ Chưa đọc được bảng hiệu: ' + msg;
+        }
       }
     }
 
@@ -2493,7 +2630,10 @@
           renderBrandChips();
         }
         if (!silent) {
-          $('cfgStatus').textContent = `✅ Thành công! Đã tải ${data.dealers.length} đại lý & ${data.brands.length} hãng.`;
+          const ocrTxt = (typeof data.ocrReady === 'boolean')
+            ? ` • AI đọc biển: ${data.ocrReady ? 'Sẵn sàng 🤖' : 'Chưa gắn Key trong Code.gs'}`
+            : '';
+          $('cfgStatus').textContent = `✅ Thành công! Đã tải ${data.dealers.length} đại lý & ${data.brands.length} hãng.${ocrTxt}`;
           toast(`Đã tải ${data.dealers.length} đại lý từ Sheet!`);
         }
       } catch (e) {
@@ -2721,11 +2861,18 @@
           }
         }
         if (needOcr && firstDataUrl) {
-          tasks.push(readSignboardFromPhoto(firstDataUrl));
+          tasks.push(readSignboardFromPhoto(firstDataUrl, false));
         }
         if (tasks.length) await Promise.allSettled(tasks);
       });
       $('btnSharePhotos').addEventListener('click', shareOrDownloadPhotos);
+
+      $('btnToggleTheme').addEventListener('click', () => {
+        const cur = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        const next = (cur === 'dark') ? 'light' : 'dark';
+        applyTheme(next);
+        toast(next === 'dark' ? '🌙 Đã bật giao diện nền tối' : '☀️ Đã bật giao diện nền sáng');
+      });
 
       $('btnGetGps').addEventListener('click', fetchGPS);
       $('btnPickDealer').addEventListener('click', () => { $('dealerSearch').value = ''; renderDealerPicker(''); $('dlgDealers').showModal(); });
@@ -2810,6 +2957,7 @@
     }
 
     async function init() {
+      applyTheme(document.documentElement.dataset.theme || 'dark');
       $('fDate').value = todayISO();
       renderBrandChips();
       wireEvents();

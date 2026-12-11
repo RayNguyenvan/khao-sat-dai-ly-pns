@@ -4,8 +4,8 @@
   "description": "Form khảo sát đại lý Panasonic Lighting (Miền Trung & Tây Nguyên)",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b2545",
-  "theme_color": "#0b2545",
+  "background_color": "#0b111b",
+  "theme_color": "#0b111b",
   "lang": "vi",
   "icons": [
     {
